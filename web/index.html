@@ -194,12 +194,17 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .hero .btn{background:var(--ink);color:var(--text)}
 .hero .btn:hover{background:#221F36;color:var(--text)}
 .hero .ends.sm{margin-top:12px}
-#app span{padding:0 8px}
-.steps{margin:0;padding-left:18px}
-.steps li+li{margin-top:4px}
-.steps li::marker{color:var(--text-3);font-weight:600}
-.snip{display:grid;gap:8px;justify-items:start;padding:10px 12px;border-radius:8px;background:var(--raised)}
-.snip pre{margin:0;font-size:12px;line-height:1.5;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.pick{padding:12px 16px 2px}
+.pick .seg{width:fit-content;max-width:100%;flex-wrap:wrap}
+.how2{margin:0;padding:2px 16px 0;list-style:none;counter-reset:n}
+.how2 li{counter-increment:n;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:48px;padding:8px 0;border-top:1px solid var(--line-soft);font-size:14px;line-height:1.45}
+.how2 li:first-child{border-top:0}
+.how2 li::before{content:counter(n);display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--raised);color:var(--text-2);font-size:12px;font-weight:650}
+.how2 code,.alt code{padding:2px 6px;border-radius:5px;background:var(--raised);font-size:12.5px;color:var(--text);overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.how2 q{color:var(--text-2)}
+.btn.sm{height:30px;padding:0 11px;font-size:12.5px}
+.alt{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:10px 16px 12px 50px;border-top:1px solid var(--line-soft);color:var(--text-2);font-size:12.5px;line-height:1.5}
+.alt:empty{display:none}
 .asks button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:44px;padding:8px 16px;border:0;border-top:1px solid var(--line-soft);background:transparent;color:var(--text-2);font-size:13px;line-height:1.4;text-align:left}
 .asks button:first-child{border-top:0}
 .asks button:hover{background:var(--line-soft);color:var(--text)}
@@ -220,7 +225,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .ans[data-state=bad] pre,.ans[data-state=fail] pre{color:var(--amber)}
 
 @media (min-width:1000px){.app{height:100vh}.plot{min-height:0}
-  #pAi{overflow:hidden;grid-template-rows:minmax(0,1fr);align-items:stretch}#pAi .rail{overflow:auto}#pAi .con{min-height:0}}
+  #pAi{grid-template-rows:minmax(0,1fr);align-items:stretch}#pAi .rail{overflow:auto}#pAi .col{grid-template-rows:auto minmax(300px,1fr);min-height:0}}
 @media (min-width:1000px) and (max-width:1339px){.stat.s,.ctl .note,.ctl #rHour,.ctl label[for=rHour]{display:none}}
 @media (max-width:999px){
   .main{grid-template-columns:minmax(0,1fr)}
@@ -242,7 +247,12 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   .io .ans pre{max-height:420px}
   .cov .r{grid-template-columns:104px minmax(0,1fr) 34px}
   .cov .fee,.box>header .hint{display:none}
-  .copy,.btn,.sel{height:40px}
+  .copy,.btn,.btn.sm,.sel{height:40px}
+  .how2 li{grid-template-columns:22px minmax(0,1fr)}
+  .how2 li>.btn{grid-column:2;justify-self:start}
+  .alt{padding-left:16px}
+  #pAi .rail{display:contents}
+  #pAi .col{order:2}
   .lede{flex-basis:100%;order:4}
   input[type=range]{width:140px;height:44px}
   .tabs button,.cta,.chip,.step,.latest,.seg span{height:40px}
@@ -375,28 +385,30 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   <main class="page" id="pAi" hidden>
     <div class="rail">
       <section class="hero" aria-labelledby="aHeroT">
-        <h2 id="aHeroT">Connector address</h2>
+        <h2 id="aHeroT">MCP server address</h2>
         <p class="url" id="aUrl"></p>
         <button type="button" class="btn" data-copy-from="aUrl">Copy address</button>
         <div class="ends sm"><span>Read-only</span><span>No login, no key</span></div>
-      </section>
-      <section class="box" aria-labelledby="aAddT">
-        <header><h2 id="aAddT">Add it to your assistant</h2></header>
-        <div class="body">
-          <div class="seg" id="app" role="radiogroup" aria-labelledby="aAddT">
-            <label><input type="radio" name="app" value="claude" checked><span>Claude</span></label>
-            <label><input type="radio" name="app" value="code"><span>Claude Code</span></label>
-            <label><input type="radio" name="app" value="cursor"><span>Cursor</span></label>
-            <label><input type="radio" name="app" value="other"><span>Other</span></label>
-          </div>
-          <div id="appHow"></div>
-        </div>
       </section>
       <section class="box" aria-labelledby="aAskT">
         <header><h2 id="aAskT">Questions to try</h2></header>
         <div class="asks" id="asks"></div>
       </section>
     </div>
+    <div class="col">
+    <section class="box" aria-labelledby="aAddT">
+      <header><h2 id="aAddT">Add it to your assistant</h2><span class="hint">Pick yours. It takes about a minute.</span></header>
+      <div class="pick"><div class="seg" id="app" role="radiogroup" aria-labelledby="aAddT">
+        <label><input type="radio" name="app" value="claude" checked><span>Claude</span></label>
+        <label><input type="radio" name="app" value="chatgpt"><span>ChatGPT</span></label>
+        <label><input type="radio" name="app" value="cursor"><span>Cursor</span></label>
+        <label><input type="radio" name="app" value="code"><span>Claude Code</span></label>
+        <label><input type="radio" name="app" value="codex"><span>Codex</span></label>
+        <label><input type="radio" name="app" value="other"><span>Another agent</span></label>
+      </div></div>
+      <ol class="how2" id="appHow"></ol>
+      <p class="alt" id="appAlt"></p>
+    </section>
     <section class="box con" aria-labelledby="aTryT">
       <header><h2 id="aTryT">Try it here</h2><span class="hint">The request an assistant sends, answered live by the connector</span></header>
       <div class="ctl">
@@ -419,6 +431,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
         <div class="ans" id="ans" data-state="wait"><h3>The connector answers <span id="ansMeta" role="status"></span><span class="grow"></span><button type="button" class="latest" id="retry" hidden>Try again</button></h3><pre id="resp" tabindex="0" aria-labelledby="aTryT"></pre></div>
       </div>
     </section>
+    </div>
   </main>
 
   <footer class="status" id="status"></footer>
@@ -811,17 +824,31 @@ const TOOLS = { // what each tool returns; replaced by the connector's own words
   get_history: 'One venue hour by hour: the cost of one order size, depth, the amount traded and the price.',
   list_venues: 'Every venue tracked for MON, its fee, the hours recorded for it, and known gaps.',
 };
+// How to add it, per app: a few plain steps, each with the button that does it.
+const TRY = 'With fees included, where is a $1,000 MON trade cheapest right now?';
+const CONF = JSON.stringify({ mcpServers: { 'mon-liquidity': { url: MCP } } });
+const copyBtn = (label, text) => `<button type="button" class="btn q sm" data-copy="${esc(text)}">${label}</button>`;
+const stepAsk = (where) => `<li><span>${where} <q>${esc(TRY)}</q></span>${copyBtn('Copy question', TRY)}</li>`;
+const stepRun = (cmd) => `<li><span>Run this once in a terminal: <code>${esc(cmd)}</code></span>${copyBtn('Copy command', cmd)}</li>`;
 const HOW = {
-  claude: '<ol class="steps"><li>Open Settings, then Connectors.</li><li>Choose "Add custom connector".</li><li>Paste the address and save.</li><li>Ask your question in a new chat.</li></ol>',
-  code: () => `<p>Run this once in a terminal:</p><div class="snip"><pre id="snip">claude mcp add --transport http mon-liquidity ${esc(MCP)}</pre><button type="button" class="copy" data-copy-from="snip">Copy</button></div>`,
-  cursor: () => `<p>Add this to the file ~/.cursor/mcp.json:</p><div class="snip"><pre id="snip">${esc(JSON.stringify({ mcpServers: { 'mon-liquidity': { url: MCP } } }, null, 2))}</pre><button type="button" class="copy" data-copy-from="snip">Copy</button></div>`,
-  other: '<p>Any assistant that supports the Model Context Protocol over HTTP can use it. Give it the address above. There is no key and nothing to sign in to.</p>',
+  claude: [`<li><span>Open Connectors in Claude's settings.</span><a class="btn q sm" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">Open Claude</a></li>` +
+    `<li><span>Choose "Add custom connector", paste the address, and add it.</span>${copyBtn('Copy address', MCP)}</li>` + stepAsk('Ask in a new chat:')],
+  chatgpt: [`<li><span>In ChatGPT's settings, open Apps &amp; Connectors, then Advanced settings, and turn on Developer mode.</span></li>` +
+    `<li><span>Choose Create, paste the address, and set Authentication to "No authentication".</span>${copyBtn('Copy address', MCP)}</li>` + stepAsk('Turn it on in a new chat and ask:'),
+    'Developer mode is not on every ChatGPT plan.'],
+  cursor: [`<li><span>Press the button, then approve it in Cursor.</span><a class="btn sm" href="cursor://anysphere.cursor-deeplink/mcp/install?name=mon-liquidity&amp;config=${encodeURIComponent(btoa(JSON.stringify({ url: MCP })))}">Add to Cursor</a></li>` + stepAsk('Ask in Cursor\'s chat:'),
+    `<span>If the button does nothing, add this to the file <code>~/.cursor/mcp.json</code> instead.</span>${copyBtn('Copy config', JSON.stringify(JSON.parse(CONF), null, 2))}`],
+  code: [stepRun(`claude mcp add --transport http mon-liquidity ${MCP}`) + stepAsk('Start Claude Code and ask:')],
+  codex: [stepRun(`codex mcp add mon-liquidity --url ${MCP}`) + stepAsk('Start Codex and ask:')],
+  other: [`<li><span>Find where your agent adds an MCP server. Some call it a connector, a tool or an integration.</span></li>` +
+    `<li><span>Give it the address. If it asks for a type, pick HTTP. Leave any login or key empty.</span>${copyBtn('Copy address', MCP)}</li>` + stepAsk('Then ask:'),
+    `<span>If it wants a config file, this is the usual shape: <code>${esc(CONF)}</code></span>${copyBtn('Copy config', JSON.stringify(JSON.parse(CONF), null, 2))}`],
 };
-const ASKS = ['What does it cost to trade $10,000 of MON on Kuru compared with Binance right now?', 'With fees included, where is a $1,000 MON trade cheapest?', 'Which venue has the deepest MON market, and how much could I sell within 2%?', 'Has trading MON on Kuru got cheaper or dearer over the last 24 hours?'];
+const ASKS = ['What does it cost to trade $10,000 of MON on Kuru compared with Binance right now?', TRY, 'Which venue has the deepest MON market, and how much could I sell within 2%?', 'Has trading MON on Kuru got cheaper or dearer over the last 24 hours?'];
 addr('aUrl', '/api/mcp');
 $('asks').innerHTML = ASKS.map((q) => `<button type="button" data-copy="${esc(q)}"><span>${esc(q)}</span><em>Copy</em></button>`).join('');
 $('cSize').innerHTML = ORDER.map((x, i) => `<label><input type="radio" name="csize" value="${i}"${i === con.size ? ' checked' : ''} aria-label="${size$(x)}"><span aria-hidden="true">${sizeK(x)}</span></label>`).join('');
-const setApp = (k) => { $('appHow').innerHTML = typeof HOW[k] === 'function' ? HOW[k]() : HOW[k]; };
+const setApp = (k) => { $('appHow').innerHTML = HOW[k][0]; $('appAlt').innerHTML = HOW[k][1] || ''; };
 $('app').addEventListener('change', (e) => setApp(e.target.value)); setApp('claude');
 // the venues History can be asked for: the ones with hours recorded, once the numbers are in
 function fillVenues() { const vs = EVERY.filter((v) => Object.keys(v.byHour).length); if (!vs.length) return;
