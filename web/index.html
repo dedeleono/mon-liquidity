@@ -190,7 +190,8 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 /* pages beside the scoreboard: Data and Use with AI. Same shell, same panels. */
 body:not([data-page=board]) .sub .b{display:none}
 body:not([data-page=board]) .sub .cta{margin-left:auto}
-body[data-page=ai] #tour{display:none}
+body[data-page=ai] .sub{display:none}
+#aHeroT:focus{outline:0}
 body[data-page=board] .lede{display:none}
 .lede{color:var(--text-2);font-size:13px}
 .sub .title:focus{outline:0}
@@ -462,7 +463,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   <main class="page" id="pAi" hidden>
     <div class="col">
       <section class="hero pitch" aria-labelledby="aHeroT">
-        <h2 id="aHeroT">Paste this into your agent</h2>
+        <h2 id="aHeroT" tabindex="-1">Paste this into your agent</h2>
         <p class="why">It reads our <a href="/skill.md">skill file</a>, adds the connector, checks that it answers, and keeps the skill so it knows how to use the numbers.</p>
         <p class="lab" id="aLab">Setup prompt</p>
         <div class="field long"><p id="aPrompt" aria-labelledby="aLab"></p><button type="button" class="btn" data-copy-from="aPrompt">Copy prompt</button></div>
@@ -907,7 +908,7 @@ function show(focus) {
     if (page === 'data' && ready) drawData();
     if (page === 'ai') openCon();
   }
-  if (focus) { $('subTitle').focus(); document.querySelectorAll('.page').forEach((el) => { el.scrollTop = 0; }); scrollTo(0, 0); }
+  if (focus) { $(page === 'ai' ? 'aHeroT' : 'subTitle').focus(); document.querySelectorAll('.page').forEach((el) => { el.scrollTop = 0; }); scrollTo(0, 0); }
 }
 document.querySelector('.nav').addEventListener('click', (e) => {
   const a = e.target.closest('a[data-page]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
