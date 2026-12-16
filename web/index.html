@@ -82,6 +82,9 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .stat p:first-child{font-size:12.5px;color:var(--text-2)}
 .stat p:last-child{font-size:34px;font-weight:650;letter-spacing:-.035em;line-height:1.15}
 .stat.s p:last-child{font-size:20px}
+.read{max-width:118ch;padding:0 18px 12px;color:var(--text-2);font-size:13.5px;line-height:1.5}
+.read b{color:var(--text);font-weight:600}
+.box .read{padding:12px 16px 4px}
 .plot{flex:1;min-height:320px;border-top:1px solid var(--line);position:relative;cursor:pointer;overflow:hidden}
 .plot canvas{position:absolute;inset:0}
 .ctl{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;min-height:54px;padding:8px 18px;border-top:1px solid var(--line)}
@@ -192,11 +195,19 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 /* Use with AI: one path down the left (the address, then how to add it), a question answered live on the right */
 .pitch{padding:18px 18px 16px}
 .pitch h2{max-width:13em;font-size:30px;font-weight:700;letter-spacing:-.035em;line-height:1.08;text-wrap:balance}
-.pitch .lab{margin:20px 0 6px;font-size:12.5px;font-weight:600}
+.pitch .why{margin-top:10px;max-width:34em;font-size:13.5px;line-height:1.45}
+.pitch .why a{color:var(--ink);font-weight:600;text-underline-offset:2px}
+.pitch .lab{margin:16px 0 6px;font-size:12.5px;font-weight:600}
 .field{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px;border-radius:10px;background:var(--ink)}
 .field code{flex:1;min-width:0;padding:6px 0;font-size:13.5px;line-height:1.35;color:var(--text)}
 .field code span{white-space:nowrap}
 .field .btn{flex:none;height:36px;border-radius:6px}
+.field.long{display:grid;gap:10px;justify-items:start;padding:12px 6px 6px 14px}
+.field.long p{padding-right:8px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--text);overflow-wrap:anywhere}
+.how2 .field{margin-top:6px;background:var(--raised)}
+.how2 .field code{display:block;margin:0;padding:6px 0;background:none}
+.how2 .field .btn{height:30px}
+.seg svg{flex:none;margin-right:7px}
 .pitch .ends{justify-content:flex-start;gap:4px 18px;flex-wrap:wrap;margin-top:12px}
 .pick{padding:12px 16px 2px}
 .pick .seg{width:fit-content;max-width:100%;flex-wrap:wrap}
@@ -343,13 +354,14 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
         <div class="bars" id="bars"></div>
       </section>
       <section class="box" aria-labelledby="listTitle">
-        <header><h2 id="listTitle"></h2><span class="cols"><span>Spread, bps</span><span>Depth 2%</span><span>Traded</span></span></header>
+        <header><h2 id="listTitle"></h2><span class="cols"><span title="The gap between the best buy and the best sell price, in basis points. 1 bp is 0.01%.">Spread, bps</span><span title="Dollars of orders waiting within 2% of the best price">Depth 2%</span><span title="Dollars traded in this hour">Traded</span></span></header>
         <div class="list"><div id="list"></div><div class="fine" id="fine"></div></div>
       </section>
     </div>
 
     <section class="stage" aria-label="Cost chart">
       <div class="stats" id="stats"></div>
+      <p class="read" id="read"></p>
       <div class="plot" id="plot" role="tabpanel"><canvas id="cv" role="img"></canvas><div class="tip" id="tip" hidden></div></div>
       <table class="sr" id="srTable"></table>
       <div class="ctl">
@@ -393,6 +405,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
     <div class="col">
       <section class="box" aria-labelledby="dCovT">
         <header><h2 id="dCovT">What is recorded</h2><span class="hint" id="covSpan"></span></header>
+        <p class="read"><b>How to read it.</b> Each row is an exchange and each block is one hour. A coloured block means that hour was recorded, a faint one means only part of it was, and a dark one means it was missed. Purple rows are on Monad.</p>
         <div class="cov" id="cov" role="table" aria-labelledby="dCovT"></div>
         <div class="fine" id="covFine"></div>
       </section>
@@ -407,19 +420,18 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   <main class="page" id="pAi" hidden>
     <div class="col">
       <section class="hero pitch" aria-labelledby="aHeroT">
-        <h2 id="aHeroT">Add this address to your AI assistant</h2>
-        <p class="lab" id="aLab">MCP server address</p>
-        <div class="field"><code id="aUrl" aria-labelledby="aLab"></code><button type="button" class="btn" data-copy-from="aUrl" aria-label="Copy the address">Copy</button></div>
+        <h2 id="aHeroT">Paste this into your agent</h2>
+        <p class="why">It reads our <a href="/skill.md">skill file</a>, adds the connector, checks that it answers, and keeps the skill so it knows how to use the numbers.</p>
+        <p class="lab" id="aLab">Setup prompt</p>
+        <div class="field long"><p id="aPrompt" aria-labelledby="aLab"></p><button type="button" class="btn" data-copy-from="aPrompt">Copy prompt</button></div>
         <div class="ends"><span>Read-only</span><span>No login, no key</span><span>Free</span></div>
       </section>
       <section class="box" aria-labelledby="aAddT">
-        <header><h2 id="aAddT">How to add it</h2><span class="hint">Pick your assistant</span></header>
+        <header><h2 id="aAddT">Or add it by hand</h2><span class="hint">One command</span></header>
         <div class="pick"><div class="seg mkt" id="app" role="radiogroup" aria-labelledby="aAddT">
-          <label><input type="radio" name="app" value="claude" checked><span>Claude</span></label>
-          <label><input type="radio" name="app" value="chatgpt"><span>ChatGPT</span></label>
-          <label><input type="radio" name="app" value="cursor"><span>Cursor</span></label>
-          <label><input type="radio" name="app" value="code"><span>Claude Code</span></label>
-          <label><input type="radio" name="app" value="codex"><span>Codex</span></label>
+          <label><input type="radio" name="app" value="code" checked><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"/></svg>Claude Code</span></label>
+          <label><input type="radio" name="app" value="codex"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"/></svg>Codex</span></label>
+          <label><input type="radio" name="app" value="grok"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>Grok</span></label>
           <label><input type="radio" name="app" value="other"><span>Other</span></label>
         </div></div>
         <ol class="how2" id="appHow"></ol>
@@ -630,6 +642,12 @@ function draw() {
     '<span class="grow"></span>' +
     stat('Depth within 2%', deep.length ? big$(deep.reduce((a, b) => a + b, 0)) : 'n/a', null, 2) +
     stat('Traded this hour', big$(vs.reduce((a, v) => a + (at(v).notional || 0), 0)), null, true);
+  // one plain sentence on how to read the view that is open
+  $('read').innerHTML = view === 'curve'
+    ? '<b>How to read it.</b> Cost is what you lose by trading right away instead of at the middle price. Each line is one exchange: left is a small order, right is a big one, and higher means it costs more. The lowest line is the cheapest place for that size. A line ends where the exchange runs out of orders close to the price.'
+    : view === 'depth'
+      ? '<b>How to read it.</b> This is how much money is waiting to trade close to the current price on each exchange. Left of the middle are buyers waiting, which is how much you could sell. Right are sellers waiting, which is how much you could buy. A longer bar means a bigger trade fits before the price moves against you.'
+      : `<b>How to read it.</b> One row per exchange, one square per hour. Each square is what a ${size$(s)} order cost in that hour: brighter cost more, dark means it was not recorded or the order was too big to fill there. Click a square to open that hour.`;
   // controls and status
   const many = HOURS.length > 1, latest = hi === HOME;
   document.querySelectorAll('#seg input').forEach((el, i) => { el.checked = i === sel; }); $('fees').checked = fees;
@@ -818,34 +836,29 @@ function drawData() {
   box.innerHTML = `<div class="r h" role="row"><span role="columnheader">Venue</span><span class="cells ax" role="columnheader" style="${cols}">${labels.join('')}</span><span class="num" role="columnheader">Hours</span><span class="num fee" role="columnheader">Taker fee</span></div>` +
     group('Spot', false) + group('Futures', true);
   $('covFine').innerHTML = EVERY.filter((v) => v.note || (v.miss && !Object.keys(v.byHour).length)).map((v) => esc(v.note || v.miss))
-    .concat(['An empty cell is an hour the laptop was not recording. Kuru and Crystal are filled in from the chain afterwards. The exchanges cannot be.', 'A fainter cell is an hour recorded only in part. The taker fee is the rate for a new account, as monte lists it.'])
+    .concat(['Hours go missing when the laptop that records them sleeps. Kuru and Crystal are filled in from the chain afterwards. The exchanges cannot be.', 'The taker fee is what a new account pays per trade, as monte lists it.'])
     .filter((n, k, a) => a.indexOf(n) === k).map((n) => `<p>${n}</p>`).join('');
 }
 new ResizeObserver(() => { if (page === 'data' && ready) drawData(); }).observe($('pData'));
 
 // ---- Use with AI: the address, how to add it, and a question answered live ----
 const MCP = location.origin + '/api/mcp';
-addr('aUrl', '/api/mcp');
-// How to add it, per assistant: a few plain steps, with a button only where one saves typing.
+// The setup prompt: the agent reads /skill.md and does the rest itself.
+$('aPrompt').textContent = `Set up the MON liquidity MCP server. Read ${location.origin}/skill.md and follow it: add the server, check that it answers, and save the skill. Then tell me what a $10,000 MON trade costs on each venue.`;
+// By hand: one command per agent, or the address for anything else.
 const CONF = JSON.stringify({ mcpServers: { 'mon-liquidity': { url: MCP } } }, null, 2);
 const act = (label, text) => `<button type="button" class="btn q sm" data-copy="${esc(text)}">${label}</button>`;
-const THEN = '<li><span>Ask it a question, like the ones on this page.</span></li>';
+const THEN = '<li><span>Start a new session and ask a question, like the ones on this page.</span></li>';
 const run = (cmd) => `<li><span>Run this once in a terminal:<code>${esc(cmd)}</code></span>${act('Copy command', cmd)}</li>`;
 const HOW = {
-  claude: [`<li><span>Open Connectors in Claude's settings.</span><a class="btn q sm" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">Open Claude</a></li>` +
-    '<li><span>Choose "Add custom connector" and paste the address.</span></li>' + THEN],
-  chatgpt: ['<li><span>In ChatGPT\'s settings, open Apps &amp; Connectors, then Advanced settings, and turn on Developer mode.</span></li>' +
-    '<li><span>Choose Create, paste the address, and set Authentication to "No authentication".</span></li>' + THEN, 'Developer mode is not on every ChatGPT plan.'],
-  cursor: [`<li><span>Press the button, then approve it in Cursor.</span><a class="btn q sm" href="cursor://anysphere.cursor-deeplink/mcp/install?name=mon-liquidity&amp;config=${encodeURIComponent(btoa(JSON.stringify({ url: MCP })))}">Add to Cursor</a></li>` + THEN,
-    `<span>If the button does nothing, add this to the file <code>~/.cursor/mcp.json</code>.</span>${act('Copy config', CONF)}`],
   code: [run(`claude mcp add --transport http mon-liquidity ${MCP}`) + THEN],
   codex: [run(`codex mcp add mon-liquidity --url ${MCP}`) + THEN],
-  other: ['<li><span>Find where your agent adds an MCP server. Some call it a connector, a tool or an integration.</span></li>' +
-    '<li><span>Paste the address. If it asks for a type, pick HTTP. Leave any login or key empty.</span></li>' + THEN,
-    `<span>If it wants a config file instead, copy this one.</span>${act('Copy config', CONF)}`],
+  grok: [run(`grok mcp add --transport http mon-liquidity ${MCP}`) + THEN, 'This is for Grok Build, the Grok that runs in a terminal.'],
+  other: [`<li><span>Paste this address where your app adds an MCP server. Some call it a connector or an integration. Pick HTTP if it asks for a type, and leave login empty.<span class="field"><code>${esc(MCP)}</code><button type="button" class="btn q sm" data-copy="${esc(MCP)}">Copy</button></span></span></li>` + THEN,
+    `<span>In the Claude and ChatGPT apps this is under Settings, Connectors. If your app wants a config file instead, copy this one.</span>${act('Copy config', CONF)}`],
 };
 const setApp = (k) => { $('appHow').innerHTML = HOW[k][0]; $('appAlt').innerHTML = HOW[k][1] || ''; };
-$('app').addEventListener('change', (e) => setApp(e.target.value)); setApp('claude');
+$('app').addEventListener('change', (e) => setApp(e.target.value)); setApp('code');
 
 // Questions a trader would ask. Each is sent to the connector as the tool calls an assistant
 // would make (some need two), and the answer is laid out in plain words: one sentence, then the numbers.

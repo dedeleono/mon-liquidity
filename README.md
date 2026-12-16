@@ -38,13 +38,21 @@ server. It is read-only and needs no login:
 
     https://mon-liquidity.vercel.app/api/mcp
 
-- Claude (web or desktop): Settings, Connectors, Add custom connector, paste the address.
+The quickest way is to paste this into your coding agent. It reads the skill file
+([`web/skill.md`](web/skill.md)), adds the server, checks it and keeps the skill:
+
+    Set up the MON liquidity MCP server. Read https://mon-liquidity.vercel.app/skill.md and follow it: add the server, check that it answers, and save the skill. Then tell me what a $10,000 MON trade costs on each venue.
+
+Or add it by hand:
+
 - Claude Code: `claude mcp add --transport http mon-liquidity https://mon-liquidity.vercel.app/api/mcp`
-- Any other client that speaks MCP over HTTP: use the address as the server URL.
+- Codex: `codex mcp add mon-liquidity --url https://mon-liquidity.vercel.app/api/mcp`
+- Grok Build: `grok mcp add --transport http mon-liquidity https://mon-liquidity.vercel.app/api/mcp`
+- Any other app that speaks MCP over HTTP (the Claude and ChatGPT apps call it a connector): use the address as the server URL.
 
 Tools: `list_venues`, `get_trading_cost` (one size, every venue), `get_cost_curve` (every size, every venue), `get_depth`, `get_history`.
 
-The page at https://mon-liquidity.vercel.app/ai shows the steps for each assistant and answers five trader questions live.
+The page at https://mon-liquidity.vercel.app/ai has the same prompt and commands, and answers five trader questions live.
 
 The numbers can also be downloaded from https://mon-liquidity.vercel.app/data, as a CSV (`/api/csv`, one row per venue, hour and order size) or as JSON (`/api/stats`).
 
