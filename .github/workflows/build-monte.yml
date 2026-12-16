@@ -43,6 +43,8 @@ jobs:
               --bin bybit_recorder \
               --bin okx_recorder \
               --bin crystal_recorder \
+              --bin univ3_recorder \
+              --bin univ4_recorder \
             -p monte-live-viewer --bin live_viewer \
             -p monte-signal-sampling --bin signal_sampling \
             -p monte-market-data --bin feed_replay
@@ -52,6 +54,7 @@ jobs:
           mkdir dist
           for b in coinbase_recorder hyperliquid_recorder kuru2_recorder lighter_recorder \
                    kraken_recorder binance_recorder bybit_recorder okx_recorder crystal_recorder \
+                   univ3_recorder univ4_recorder \
                    live_viewer signal_sampling feed_replay; do
             cp "target/release/$b" dist/
           done
