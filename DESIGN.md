@@ -11,10 +11,10 @@ A dark, dense desk tool that fills the screen like an app, not a web page that s
 Desktop (1000px and wider), full window height, no page scroll:
 
 1. Top bar, 52px: mark and name, site links as pills, a "Proof of concept" tag.
-2. Second bar, 52px, a rounded panel: "MON", the hour shown, the two view tabs in the middle, the purple feedback button on the right.
+2. Second bar, 52px, a rounded panel: "MON" with its price, the hour shown, a "How to read this" button, the two view tabs in the middle, the purple feedback button on the right.
 3. Main grid, 8px gaps: a 300px left rail and one big panel.
    - Rail: purple headline card, "Cheapest first" bars, venue list (scrolls inside itself, notes included).
-   - Big panel: a row of large figures, the chart filling the rest, a 54px control strip with the two sliders.
+   - Big panel: a row of large figures, the chart filling the rest, a 54px control strip with the order sizes and the hour.
 4. Status bar, 26px: colour key, how many venues were recorded, the method in one line.
 
 Below 1000px it becomes a normal scrolling page in this order: headline card, figures and chart, bars, venue list. The chart is 340px tall there.
@@ -47,9 +47,13 @@ System sans, 13px base. Sizes: 12, 12.5, 13, 14, 15, 19, 20, 34 px, plus the hea
 - Figures row: 34px values with a small label above; two quieter 20px figures on the right.
 - Chart, drawn on a canvas, two views:
   - Cost by size: one line per venue, order size on a log scale, cost as a share of the order. An open ring marks where a book runs out. Click to pick a size.
-  - Hour by hour: a grid of venues by hours, brighter means dearer, dark means not recorded. Click to pick an hour.
+  - Hour by hour: a grid of venues by hours, brighter means dearer (log scale), dark means not recorded. Click to pick an hour.
+  - Pointing at the chart shows a small readout: every venue's cost at that size in dollars and as a share, with the nearest venue's line brought forward and the rest faded. Pointing at a venue in the rail brings its line forward too.
   - A visually hidden table carries the same numbers for screen readers.
-- Sliders: 4px track, 16px white thumb, the value in bold beside it.
+- Order size: six buttons in one raised strip, the chosen one filled cyan to match the chosen-size marker on the chart.
+- Hour: earlier and later buttons, a slider (4px track, 16px white thumb), the hour in bold, and a "Latest" button when an older hour is shown. With one hour recorded only the hour and a short note show.
+- "How to read this": a light-dismiss panel in plain words, opening with the current numbers as a worked example. Not a blocking dialog.
+- The address keeps the order size, hour and view, so a link shows the same thing. The page refetches every five minutes while open.
 - States: a plain message while loading, when no hour is recorded yet, and on failure (with a reload button).
 
 ## Motion

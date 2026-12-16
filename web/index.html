@@ -82,19 +82,53 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .stat p:first-child{font-size:12.5px;color:var(--text-2)}
 .stat p:last-child{font-size:34px;font-weight:650;letter-spacing:-.035em;line-height:1.15}
 .stat.s p:last-child{font-size:20px}
-.plot{flex:1;min-height:320px;border-top:1px solid var(--line);position:relative;cursor:pointer}
+.plot{flex:1;min-height:320px;border-top:1px solid var(--line);position:relative;cursor:pointer;overflow:hidden}
 .plot canvas{position:absolute;inset:0}
 .ctl{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;min-height:54px;padding:8px 18px;border-top:1px solid var(--line)}
 .ctl label{color:var(--text-2)}
 .ctl .f{display:flex;align-items:center;gap:10px;font-size:13px}
-.ctl output{font-weight:650;min-width:92px}
-.ctl .hint{margin-left:auto;font-size:12.5px;color:var(--text-2)}
-input[type=range]{-webkit-appearance:none;appearance:none;width:170px;height:28px;margin:0;background:transparent;cursor:pointer}
+.ctl output{font-weight:650;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:130px;height:28px;margin:0;background:transparent;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--text);border:0}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
 input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--text);border:0}
 input[type=range]:disabled{opacity:.4;cursor:default}
+/* order size: one click per size */
+.seg{display:flex;padding:3px;border-radius:8px;background:var(--raised)}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{display:flex;align-items:center;height:28px;padding:0 10px;border-radius:6px;font-size:12.5px;font-weight:550;color:var(--text-2)}
+.seg label:hover span{color:var(--text)}
+.seg input:checked+span{background:var(--cyan);color:var(--ink);font-weight:650}
+.seg input:focus-visible+span{outline:2px solid var(--cyan);outline-offset:2px}
+.step,.latest{height:28px;border:0;border-radius:6px;background:var(--raised);color:var(--text);font-size:12.5px;font-weight:550}
+.step{width:28px;display:grid;place-items:center;padding:0}
+.latest{padding:0 10px}
+.step:hover,.latest:hover{background:var(--line)}
+.step:disabled{opacity:.4;cursor:default;background:var(--raised)}
+.ctl .note{color:var(--text-2)}
+/* what the pointer is over */
+.tip{position:absolute;z-index:2;left:0;top:0;pointer-events:none;min-width:200px;padding:10px 12px;border-radius:8px;background:var(--raised);box-shadow:0 10px 28px rgb(0 0 0 / .5),0 0 0 1px var(--line);font-size:12.5px}
+.tip h3{margin:0 0 6px;font:inherit;font-weight:650;white-space:nowrap}
+.tip div{display:grid;grid-template-columns:8px minmax(0,1fr) auto 44px;gap:8px;align-items:center;height:21px;color:var(--text-2);white-space:nowrap}
+.tip div.on{color:var(--text);font-weight:650}
+.tip b{font-weight:600;color:var(--text);text-align:right}
+.tip em{font-style:normal;text-align:right;color:var(--text-3)}
+.tip p{margin-top:6px;color:var(--text-3);font-size:12px}
+.list .row:hover{background:var(--line-soft)}
+.bars div:hover span:first-child{color:var(--text)}
+/* how to read this */
+.help{border:0;color:var(--text)}
+.help:hover{background:var(--line)}
+.price{font-size:15px;color:var(--text-2)}
+.how{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;padding:20px 22px 22px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text-2);font:14px/1.5 var(--font);box-shadow:0 24px 60px rgb(0 0 0 / .6)}
+.how::backdrop{background:rgb(10 9 18 / .6)}
+.how header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}
+.how h2{font-size:19px;font-weight:650;letter-spacing:-.02em;color:var(--text)}
+.how h3{margin:16px 0 2px;font:inherit;font-weight:650;color:var(--text)}
+.how .now{padding:10px 12px;border-radius:8px;background:var(--raised);color:var(--text)}
+.how a{text-underline-offset:2px}
 /* status bar */
 .status{min-height:26px;flex:none;display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;padding:4px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--text-3)}
 .status span{display:flex;align-items:center;gap:6px}
@@ -105,7 +139,7 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 .msg button{margin-top:14px;height:34px;padding:0 14px;border:0;border-radius:8px;background:var(--text);color:var(--ink);font-weight:650;font-size:13px}
 
 @media (min-width:1000px){.app{height:100vh}.plot{min-height:0}}
-@media (min-width:1000px) and (max-width:1339px){.stat.opt,.ctl .hint{display:none}}
+@media (min-width:1000px) and (max-width:1339px){.stat.opt,.ctl .note{display:none}}
 @media (max-width:999px){
   .main{grid-template-columns:minmax(0,1fr)}
   .rail{display:contents}
@@ -116,9 +150,14 @@ input[type=range]:disabled{opacity:.4;cursor:default}
   .stat p:last-child{font-size:28px}
   .status .grow{display:none}
   .nav{display:none}
-  .ctl .hint{margin-left:0;width:100%}
   input[type=range]{width:140px;height:44px}
-  .tabs button,.cta,.chip{height:40px}
+  .tabs button,.cta,.chip,.step,.latest,.seg span{height:40px}
+  .step{width:40px}
+  .seg span{padding:0 9px}
+  .ctl .f{flex-wrap:wrap}
+  .sub{padding:8px 8px 8px 12px}
+  .sub .chip:not(.help),.sub .grow~.grow{display:none}
+  .sub .cta{order:1}.sub .tabs{order:2}.sub .help{order:3}
 }
 @media (prefers-reduced-motion:no-preference){
   .tabs button,.nav a,.cta{transition:background-color .15s ease-out,color .15s ease-out}
@@ -144,7 +183,9 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 
   <div class="sub">
     <span class="title">MON</span>
+    <span class="price" id="price"></span>
     <span class="chip" id="chip">Spot</span>
+    <button type="button" class="chip help" popovertarget="how">How to read this</button>
     <span class="grow"></span>
     <div class="tabs" role="tablist" aria-label="View">
       <button type="button" role="tab" id="tab-curve" aria-selected="true" aria-controls="plot">Cost by size</button>
@@ -176,17 +217,36 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 
     <section class="stage" aria-label="Cost chart">
       <div class="stats" id="stats"></div>
-      <div class="plot" id="plot" role="tabpanel"><canvas id="cv" role="img"></canvas></div>
+      <div class="plot" id="plot" role="tabpanel"><canvas id="cv" role="img"></canvas><div class="tip" id="tip" hidden></div></div>
       <table class="sr" id="srTable"></table>
       <div class="ctl">
-        <div class="f"><label for="rSize">Order</label><input id="rSize" type="range" min="0" max="5" step="1"><output id="oSize" for="rSize"></output></div>
-        <div class="f"><label for="rHour">Hour</label><input id="rHour" type="range" min="0" max="0" step="1"><output id="oHour" for="rHour"></output></div>
-        <span class="hint" id="hint"></span>
+        <div class="f"><span class="lbl" id="lblSize">Order</span><div class="seg" id="seg" role="radiogroup" aria-labelledby="lblSize"></div></div>
+        <div class="f"><label for="rHour">Hour</label>
+          <button type="button" class="step" id="prev" aria-label="Earlier hour"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4.5 7l4 4"/></svg></button>
+          <input id="rHour" type="range" min="0" max="0" step="1">
+          <button type="button" class="step" id="next" aria-label="Later hour"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 3 4 4-4 4"/></svg></button>
+          <output id="oHour" for="rHour"></output>
+          <button type="button" class="latest" id="latest" hidden>Latest</button>
+          <span class="note" id="hourNote" hidden>First hour so far. A new one arrives every hour.</span>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="status" id="status"></footer>
+</div>
+
+<div class="how" id="how" popover>
+  <header><h2>How to read this</h2><button type="button" class="latest" popovertarget="how" popovertargetaction="hide">Close</button></header>
+  <p class="now" id="howNow"></p>
+  <h3>What the cost is</h3>
+  <p>To buy or sell MON straight away you pay a little worse than the middle price. That difference is the cost shown here, in dollars. Bigger orders reach deeper into the order book, so they cost more. Exchange fees are not included.</p>
+  <h3>How it is measured</h3>
+  <p><a href="https://github.com/monad-xyz/monte">monte</a> records every venue's full order book. For each hour it averages the gap between buying and selling a given size. One order pays half of that gap.</p>
+  <h3>Reading the chart</h3>
+  <p>Each line is a venue. Small orders are on the left, large ones on the right, and higher means more expensive. A ring marks where a venue's book could not fill a larger order. Purple is a Monad order book, grey is a centralized exchange.</p>
+  <h3>Known gaps</h3>
+  <p>This is a proof of concept recording on one laptop, so hours go missing when it sleeps. Kuru's book is partial for now, which makes it look more expensive than it is.</p>
 </div>
 
 <script>
@@ -210,7 +270,8 @@ const hm = (t) => new Date(t).toLocaleString('en-GB', { hour: '2-digit', minute:
 const hourRange = (t) => `${day(t)}, ${hm(t)}–${hm(Date.parse(t) + 36e5)}`;
 const color = (v) => (v.monad ? C.monad : C.cex);
 
-let SIZES = [], ALL = [], HOURS = [], sel = 2, hi = 0, view = 'curve', hitSize = [], hitHour = null;
+let SIZES = [], ALL = [], HOURS = [], sel = 2, hi = 0, view = 'curve', hitSize = [], hitHour = null, geo = null;
+let hot = null, hov = null; // venue and size the pointer is on
 const at = (v) => v.byHour[HOURS[hi]];
 // monte measures the full buy-sell spread for a size; one order pays half of it
 const bp = (h, i) => (h && h.spread[i] != null ? h.spread[i] / 2 : null);
@@ -240,19 +301,23 @@ function paintCurve() {
   if (pts.some((o) => o.p.includes(null) && o.p.some((x) => x != null))) { const tx = L + pw; text('book runs out', tx, 9, C.t3, 'right'); const w = g.measureText('book runs out').width; g.strokeStyle = C.t3; g.lineWidth = 1.5; g.beginPath(); g.arc(tx - w - 10, 9, 3.5, 0, 7); g.stroke(); }
   // the chosen order size
   g.strokeStyle = C.cyan; g.lineWidth = 1; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(lx(SIZES[sel]) + .5, T); g.lineTo(lx(SIZES[sel]) + .5, T + ph); g.stroke(); g.setLineDash([]);
-  const labels = [];
-  pts.sort((a, b) => (a.v.monad ? 1 : 0) - (b.v.monad ? 1 : 0)).forEach(({ v, p }) => {
-    const col = color(v), ok = p.map((x, i) => (x == null ? null : [lx(SIZES[i]), ly(x)])).filter(Boolean);
+  geo = { lx, ly, pts };
+  if (hov != null && hov !== sel) { g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath(); g.moveTo(lx(SIZES[hov]) + .5, T); g.lineTo(lx(SIZES[hov]) + .5, T + ph); g.stroke(); }
+  const labels = [], rank = (o) => (o.v.name === hot ? 2 : o.v.monad ? 1 : 0);
+  pts.slice().sort((a, b) => rank(a) - rank(b)).forEach(({ v, p }) => {
+    const on = v.name === hot, col = on && !v.monad ? C.text : color(v), ok = p.map((x, i) => (x == null ? null : [lx(SIZES[i]), ly(x)])).filter(Boolean);
     if (!ok.length) return;
-    g.strokeStyle = col; g.lineWidth = v.monad ? 2.5 : 1.5; g.lineJoin = 'round'; g.beginPath(); ok.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke();
+    g.globalAlpha = hot && !on ? .3 : 1;
+    g.strokeStyle = col; g.lineWidth = (v.monad ? 2.5 : 1.5) + (on ? 1 : 0); g.lineJoin = 'round'; g.beginPath(); ok.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke();
     const last = ok[ok.length - 1], thin = ok.length < SIZES.length;
-    if (p[sel] != null) { g.fillStyle = col; g.beginPath(); g.arc(lx(SIZES[sel]), ly(p[sel]), v.monad ? 4.5 : 3.5, 0, 7); g.fill(); }
+    [sel, hov].forEach((i) => { if (i != null && p[i] != null) { g.fillStyle = col; g.beginPath(); g.arc(lx(SIZES[i]), ly(p[i]), v.monad || on ? 4.5 : 3.5, 0, 7); g.fill(); } });
     if (thin) { g.fillStyle = C.panel; g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.arc(last[0], last[1], 4, 0, 7); g.fill(); g.stroke(); }
+    g.globalAlpha = 1;
     labels.push({ v, x: last[0] + 9, y: last[1] });
   });
   // venue names at the line ends, nudged apart
   labels.sort((a, b) => a.y - b.y); for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 14) labels[i].y = labels[i - 1].y + 14;
-  labels.forEach((l) => text(l.v.name, l.x, l.y, l.v.monad ? C.hi : C.t2, 'left', l.v.monad ? 650 : 500));
+  labels.forEach((l) => { const on = l.v.name === hot; g.globalAlpha = hot && !on ? .4 : 1; text(l.v.name, l.x, l.y, on ? C.text : l.v.monad ? C.hi : C.t2, 'left', l.v.monad || on ? 650 : 500); g.globalAlpha = 1; });
   if (!vs.length) text('No venue recorded this hour.', L + pw / 2, T + ph / 2, C.t2, 'center', 500, 13);
 }
 
@@ -260,16 +325,17 @@ function paintHist() {
   const L = W < 520 ? 70 : 92, R = 18, T = 30, B = 30, vs = ALL.slice().sort((a, b) => (b.monad ? 1 : 0) - (a.monad ? 1 : 0)), n = HOURS.length;
   const pw = W - L - R, rowH = Math.min(72, (H - T - B) / Math.max(1, vs.length)), cw = Math.min(64, pw / n), gap = cw > 6 ? 2 : 0;
   text(`Cost of a ${size$(SIZES[sel])} order each hour. Brighter costs more, dark gaps were not recorded.`.slice(0, W < 520 ? 34 : 200), L, 9, C.t3);
-  const vals = vs.flatMap((v) => HOURS.map((t) => bp(v.byHour[t], sel))).filter((x) => x != null), top = Math.max(1, ...vals);
-  hitHour = { L, cw, n };
+  const vals = vs.flatMap((v) => HOURS.map((t) => bp(v.byHour[t], sel))).filter((x) => x != null), top = Math.max(1, ...vals), low = Math.max(.01, Math.min(top, ...vals)), span = Math.log(top / low) || 1;
+  hitHour = { L, T, cw, rowH, n, vs };
   vs.forEach((v, r) => {
-    const y = T + r * rowH; text(v.name, L - 12, y + rowH / 2, v.monad ? C.hi : C.t2, 'right', v.monad ? 650 : 500, 12);
+    const y = T + r * rowH; text(v.name, L - 12, y + rowH / 2, v.name === hot ? C.text : v.monad ? C.hi : C.t2, 'right', v.monad || v.name === hot ? 650 : 500, 12);
     HOURS.forEach((t, c) => { const b = bp(v.byHour[t], sel), x = L + c * cw;
       if (b == null) { g.fillStyle = C.soft; g.fillRect(x, y + 2, cw - gap, rowH - 4); return; }
-      const al = .14 + .86 * Math.sqrt(b / top); g.fillStyle = v.monad ? C.monad : C.cex; g.globalAlpha = al; g.fillRect(x, y + 2, cw - gap, rowH - 4); g.globalAlpha = 1;
+      const al = .16 + .84 * Math.log(Math.max(b, low) / low) / span; g.fillStyle = v.monad ? C.monad : C.cex; g.globalAlpha = al; g.fillRect(x, y + 2, cw - gap, rowH - 4); g.globalAlpha = 1;
       if (cw >= 56) text(money(SIZES[sel] * b / 10000), x + (cw - gap) / 2, y + rowH / 2, al > .5 ? C.ink : C.text, 'center', 650, 12); });
   });
   const x = L + hi * cw; g.strokeStyle = C.text; g.lineWidth = 1.5; g.strokeRect(x - 1, T, cw - gap + 2, vs.length * rowH);
+  const hr = vs.findIndex((v) => v.name === hot); if (hov != null && hr >= 0) { g.strokeStyle = C.cyan; g.strokeRect(L + hov * cw, T + hr * rowH + 2, cw - gap, rowH - 4); }
   const every = Math.max(1, Math.ceil(88 / cw));
   HOURS.forEach((t, c) => { if (c % every === 0 || n < every && c === 0) text(hm(t) === '00:00' || c === 0 ? `${day(t)} ${hm(t)}` : hm(t), L + c * cw + (cw - gap) / 2, T + vs.length * rowH + 14, C.t3, 'center'); });
 }
@@ -288,12 +354,12 @@ function draw() {
   else { $('fill').style.width = main ? '100%' : '0%'; $('endL').textContent = main ? main.name : 'Try a smaller order'; $('endR').textContent = ''; }
   // ranking
   const max = Math.max(...list.map((v) => cost(v, sel)), 0);
-  $('bars').innerHTML = list.map((v) => `<div><span>${esc(v.name)}</span><span><i style="width:${cost(v, sel) / max * 100}%;background:${color(v)}"></i></span><b>${money(cost(v, sel))}</b></div>`).join('')
+  $('bars').innerHTML = list.map((v) => `<div data-v="${esc(v.name)}"><span>${esc(v.name)}</span><span><i style="width:${cost(v, sel) / max * 100}%;background:${color(v)}"></i></span><b>${money(cost(v, sel))}</b></div>`).join('')
     || `<div style="grid-template-columns:1fr"><span>No venue can fill ${size$(s)} this hour.</span></div>`;
   // venue list
   $('listTitle').textContent = `${ALL.length} venues`;
   $('list').innerHTML = ALL.map((v) => { const h = at(v);
-    return `<div class="row"><span><i class="dot" style="background:${color(v)}"></i>${esc(v.name)}${v.note ? '<b class="tag">Partial</b>' : ''}</span>` +
+    return `<div class="row" data-v="${esc(v.name)}"><span><i class="dot" style="background:${color(v)}"></i>${esc(v.name)}${v.note ? '<b class="tag">Partial</b>' : ''}</span>` +
       (h ? `<span>${h.gap == null ? 'None' : pct(h.gap)}</span><span>${big$(h.notional || 0)}</span>` : `<span style="grid-column:2/4;color:var(--text-3)">Not recorded</span>`) + `</div>`; }).join('');
   $('fine').innerHTML = ALL.filter((v) => v.note).map((v) => esc(v.note))
     .concat(ALL.some((v) => v.monad && at(v)) ? [] : ['Kuru and Crystal have no finished hour here yet.']).map((n) => `<p>${n}</p>`).join('');
@@ -306,18 +372,26 @@ function draw() {
     (diff != null
       ? stat(`On Monad, ${m.name}`, money(cost(m, sel)), C.hi) +
         stat(diff >= 0 ? 'Extra on Monad' : 'Saved on Monad', (diff >= 0 ? '+' : '-') + money(Math.abs(diff)), diff > 0 ? C.amber : C.cyan) +
-        stat(diff >= 0 ? 'Monad costs' : 'Exchanges cost', diff >= 0 ? times(cost(m, sel), cost(ref, sel)) : times(cost(ref, sel), cost(m, sel)))
+        stat(diff >= 0 ? 'Monad vs cheapest' : 'Cheapest exchange vs Monad', diff >= 0 ? times(cost(m, sel), cost(ref, sel)) : times(cost(ref, sel), cost(m, sel)))
       : m ? stat(`On Monad, ${m.name}`, money(cost(m, sel)), C.hi)
-      : list.length > 1 ? stat(`Dearest, ${dear.name}`, money(cost(dear, sel)), C.amber) + stat('Dearest costs', times(cost(dear, sel), cost(cheap, sel))) : '') +
-    stat('Can fill it', `${list.length} of ${vs.length}`) +
+      : list.length > 1 ? stat(`Dearest, ${dear.name}`, money(cost(dear, sel)), C.amber) + stat('Dearest vs cheapest', times(cost(dear, sel), cost(cheap, sel))) : '') +
+    stat('Can fill this size', `${list.length} of ${vs.length}`) +
     '<span class="grow"></span>' +
-    stat('Middle spread', spreads.length ? pct(spreads[Math.floor(spreads.length / 2)]) : 'n/a', null, 2) +
+    stat('Typical spread', spreads.length ? pct(spreads[Math.floor(spreads.length / 2)]) : 'n/a', null, 2) +
     stat('Traded this hour', big$(vs.reduce((a, v) => a + (at(v).notional || 0), 0)), null, true);
   // controls and status
-  $('rSize').value = sel; $('oSize').textContent = size$(s);
-  $('rHour').max = HOURS.length - 1; $('rHour').value = hi; $('rHour').disabled = HOURS.length < 2; $('oHour').textContent = hourRange(HOURS[hi]) + ' UTC';
-  $('hint').textContent = view === 'curve' ? 'Click the chart to pick an order size' : HOURS.length < 2 ? 'More hours appear as the recorder runs' : 'Click a column to pick an hour';
-  $('chip').textContent = `Spot, ${hourRange(HOURS[hi])} UTC`;
+  const many = HOURS.length > 1, latest = hi === HOURS.length - 1;
+  document.querySelectorAll('#seg input').forEach((el, i) => { el.checked = i === sel; });
+  $('rHour').max = HOURS.length - 1; $('rHour').value = hi; $('oHour').textContent = hourRange(HOURS[hi]) + ' UTC';
+  ['rHour', 'prev', 'next'].forEach((id) => { $(id).hidden = !many; }); $('hourNote').hidden = many;
+  $('prev').disabled = hi === 0; $('next').disabled = latest; $('latest').hidden = latest;
+  $('chip').textContent = `Spot, ${hourRange(HOURS[hi])} UTC${latest ? ', latest' : ''}`;
+  const px = vs.map((v) => at(v).price).find((x) => x > 0);
+  $('price').textContent = px ? '$' + Number(px.toPrecision(3)) : ''; $('price').title = 'MON price at the start of this hour';
+  $('howNow').textContent = cheap
+    ? `In the hour shown, a ${size$(s)} order costs ${money(cost(cheap, sel))} on ${cheap.name}, the cheapest of the ${list.length} venues that can fill it.` + (m && m !== cheap ? ` On Monad it costs ${money(cost(m, sel))} on ${m.name}.` : '')
+    : `In the hour shown, no venue's order book can fill a ${size$(s)} order.`;
+  save();
   cv.setAttribute('aria-label', view === 'curve'
     ? `Cost of one order as a share of its size, for each venue, from ${size$(SIZES[0])} to ${size$(SIZES[SIZES.length - 1])}. ` + (cheap ? `At ${size$(s)}, ${cheap.name} is cheapest at ${pct(bp(at(cheap), sel))}.` : '')
     : `Cost of a ${size$(s)} order on each venue for each of ${HOURS.length} recorded hours.`);
@@ -329,27 +403,85 @@ function draw() {
   paint();
 }
 
-function setView(v) { view = v; $('tab-curve').setAttribute('aria-selected', String(v === 'curve')); $('tab-hist').setAttribute('aria-selected', String(v === 'hist')); draw(); }
+function setView(v) { view = v; hot = hov = null; $('tip').hidden = true; $('tab-curve').setAttribute('aria-selected', String(v === 'curve')); $('tab-hist').setAttribute('aria-selected', String(v === 'hist')); draw(); }
+const setHour = (i) => { hi = Math.max(0, Math.min(HOURS.length - 1, i)); draw(); };
 $('tab-curve').addEventListener('click', () => setView('curve'));
 $('tab-hist').addEventListener('click', () => setView('hist'));
-$('rSize').addEventListener('input', (e) => { sel = +e.target.value; draw(); });
-$('rHour').addEventListener('input', (e) => { hi = +e.target.value; draw(); });
-cv.addEventListener('click', (e) => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left;
-  if (view === 'curve') { let best = 0; hitSize.forEach((p, i) => { if (Math.abs(p - x) < Math.abs(hitSize[best] - x)) best = i; }); sel = best; }
-  else if (hitHour) { const c = Math.floor((x - hitHour.L) / hitHour.cw); if (c >= 0 && c < hitHour.n) hi = c; }
-  draw(); });
+$('seg').addEventListener('change', (e) => { sel = +e.target.value; draw(); });
+$('rHour').addEventListener('input', (e) => setHour(+e.target.value));
+$('prev').addEventListener('click', () => setHour(hi - 1));
+$('next').addEventListener('click', () => setHour(hi + 1));
+$('latest').addEventListener('click', () => setHour(HOURS.length - 1));
 $('reload').addEventListener('click', () => location.reload());
+
+// what is under the pointer: nearest size and venue on the curve, one cell on the hour grid
+function probe(e) {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (view === 'curve') {
+    if (!geo || !hitSize.length) return null;
+    let i = 0; hitSize.forEach((p, k) => { if (Math.abs(p - x) < Math.abs(hitSize[i] - x)) i = k; });
+    let v = null, best = 1e9; geo.pts.forEach((o) => { if (o.p[i] == null) return; const d = Math.abs(geo.ly(o.p[i]) - y); if (d < best) { best = d; v = o.v; } });
+    return { x, y, i, v };
+  }
+  if (!hitHour) return null;
+  const c = Math.floor((x - hitHour.L) / hitHour.cw), row = Math.floor((y - hitHour.T) / hitHour.rowH);
+  return c >= 0 && c < hitHour.n ? { x, y, c, v: hitHour.vs[row] || null } : null;
+}
+function showTip(h) {
+  const tip = $('tip'), line = (v, b, i, on) => `<div class="${on ? 'on' : ''}"><i class="dot" style="background:${color(v)}"></i><span>${esc(v.name)}</span>` +
+    (b == null ? `<em style="grid-column:3/5">${v.byHour[HOURS[h.c ?? hi]] ? 'Book too thin' : 'Not recorded'}</em>` : `<b>${money(SIZES[i] * b / 10000)}</b><em>${pct(b)}</em>`) + '</div>';
+  if (view === 'curve') {
+    const rows = here().map((v) => ({ v, b: bp(at(v), h.i) })).sort((a, b) => (a.b ?? 1e9) - (b.b ?? 1e9));
+    tip.innerHTML = `<h3>${size$(SIZES[h.i])} order</h3>` + rows.map((o) => line(o.v, o.b, h.i, h.v && o.v.name === h.v.name)).join('') + (h.i !== sel ? '<p>Click to pick this size</p>' : '');
+  } else {
+    if (!h.v) { tip.hidden = true; return; }
+    tip.innerHTML = `<h3>${esc(hourRange(HOURS[h.c]))} UTC</h3>` + line(h.v, bp(h.v.byHour[HOURS[h.c]], sel), sel, true) + `<p>${size$(SIZES[sel])} order${h.c !== hi ? '. Click to pick this hour' : ''}</p>`;
+  }
+  tip.hidden = false;
+  const w = tip.offsetWidth, t = tip.offsetHeight, left = h.x + 16 + w > W - 8 ? h.x - 16 - w : h.x + 16;
+  tip.style.transform = `translate(${Math.max(8, left)}px,${Math.max(8, Math.min(H - t - 8, h.y - t / 2))}px)`;
+}
+cv.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const h = probe(e); if (!h) { hot = hov = null; $('tip').hidden = true; paint(); return; }
+  hot = h.v ? h.v.name : null; hov = view === 'curve' ? h.i : h.c; paint(); showTip(h); });
+cv.addEventListener('pointerleave', () => { hot = hov = null; $('tip').hidden = true; paint(); });
+cv.addEventListener('click', (e) => { const h = probe(e); if (!h) return; if (view === 'curve') sel = h.i; else hi = h.c; draw(); if (e.pointerType !== 'touch' && !$('tip').hidden) showTip(h); });
+// pointing at a venue in the rail lights up its line
+['bars', 'list'].forEach((id) => {
+  $(id).addEventListener('pointerover', (e) => { const el = e.target.closest('[data-v]'); const v = el ? el.dataset.v : null; if (v !== hot) { hot = v; paint(); } });
+  $(id).addEventListener('pointerleave', () => { hot = null; paint(); });
+});
+
+// the address keeps the view, so a link shows the same thing
+function save() {
+  const q = new URLSearchParams(); if (SIZES[sel] !== 10000) q.set('size', SIZES[sel]); if (hi !== HOURS.length - 1) q.set('hour', HOURS[hi].slice(0, 13)); if (view === 'hist') q.set('view', 'hours');
+  const h = q.toString(); if (h !== location.hash.slice(1)) history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
+}
 const say = (t, reload) => { $('main').hidden = true; $('msg').hidden = false; $('msgText').textContent = t; $('reload').hidden = !reload; };
 
-fetch('/api/stats').then((r) => r.json()).then((d) => {
-  if (d.error) throw new Error(d.error);
-  SIZES = d.sizes; sel = Math.max(0, SIZES.indexOf(10000));
-  ALL = d.markets.map((m) => ({ ...(VENUES[m.instrument.split('.')[0]] || { name: m.instrument }), byHour: Object.fromEntries(m.hours.map((h) => [h.t, h])) }))
-    .sort((a, b) => (b.monad ? 1 : 0) - (a.monad ? 1 : 0) || a.name.localeCompare(b.name));
-  HOURS = [...new Set(d.markets.flatMap((m) => m.hours.map((h) => h.t)))].sort(); hi = HOURS.length - 1;
-  if (!HOURS.length) { say('No full hour has been recorded yet. The first numbers appear a couple of minutes after the recorder has run through one complete hour.', false); return; }
-  $('rSize').max = SIZES.length - 1; $('msg').hidden = true; $('main').hidden = false; draw(); fit();
-}).catch(() => say('Unable to load the numbers. Check your connection, then reload.', true));
+function load(first) {
+  return fetch('/api/stats').then((r) => r.json()).then((d) => {
+    if (d.error) throw new Error(d.error);
+    const keepSize = first ? null : SIZES[sel], keepHour = first || hi === HOURS.length - 1 ? null : HOURS[hi];
+    SIZES = d.sizes;
+    const data = Object.fromEntries(d.markets.map((m) => [m.instrument.split('.')[0], m]));
+    const hours = (m) => (m ? Object.fromEntries(m.hours.map((h) => [h.t, h])) : {});
+    // every venue the recorder follows is listed, with or without numbers yet
+    ALL = Object.entries(VENUES).map(([k, meta]) => ({ ...meta, byHour: hours(data[k]) }))
+      .concat(d.markets.filter((m) => !VENUES[m.instrument.split('.')[0]]).map((m) => ({ name: m.instrument, byHour: hours(m) })))
+      .sort((a, b) => (b.monad ? 1 : 0) - (a.monad ? 1 : 0) || a.name.localeCompare(b.name));
+    HOURS = [...new Set(d.markets.flatMap((m) => m.hours.map((h) => h.t)))].sort();
+    if (!HOURS.length) { if (first) say('No full hour has been recorded yet. The first numbers appear a couple of minutes after the recorder has run through one complete hour.', false); return; }
+    const q = new URLSearchParams(first ? location.hash.slice(1) : '');
+    const wantSize = keepSize ?? (+q.get('size') || 10000), wantHour = keepHour ?? (q.get('hour') ? HOURS.find((t) => t.startsWith(q.get('hour'))) : null);
+    sel = Math.max(0, SIZES.indexOf(wantSize)); hi = wantHour && HOURS.includes(wantHour) ? HOURS.indexOf(wantHour) : HOURS.length - 1;
+    if (first && q.get('view') === 'hours') view = 'hist';
+    if ($('seg').children.length !== SIZES.length) $('seg').innerHTML = SIZES.map((x, i) => `<label><input type="radio" name="size" value="${i}" aria-label="${size$(x)}"><span aria-hidden="true">${sizeK(x)}</span></label>`).join('');
+    $('msg').hidden = true; $('main').hidden = false; setView(view); fit();
+  }).catch(() => { if (first) say('Unable to load the numbers. Check your connection, then reload.', true); });
+}
+load(true);
+// new hours arrive on their own while the page stays open
+setInterval(() => { if (!document.hidden) load(false); }, 5 * 60 * 1000);
 </script>
 </body>
 </html>
