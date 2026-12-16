@@ -44,7 +44,9 @@ server. It is read-only and needs no login:
 
 Tools: `list_venues`, `get_trading_cost`, `get_depth`, `get_history`.
 
-The raw numbers are also plain JSON at https://mon-liquidity.vercel.app/api/stats.
+The page at https://mon-liquidity.vercel.app/ai shows the same steps and lets you try a request.
+
+The numbers can also be downloaded from https://mon-liquidity.vercel.app/data, as a CSV (`/api/csv`, one row per venue, hour and order size) or as JSON (`/api/stats`).
 
 ## Known gaps
 
@@ -60,5 +62,5 @@ The raw numbers are also plain JSON at https://mon-liquidity.vercel.app/api/stat
 
 - `run/` starts the recorders (`start.sh`), computes the hourly numbers
   (`hourly.sh`, `extra_stats.py`) and loads them into the database.
-- `web/` is the page (`index.html`), the JSON endpoint (`api/stats.js`) and the
+- `web/` is the site (`index.html`: the scoreboard, `/data` and `/ai`), the JSON and CSV endpoints (`api/stats.js`, `api/csv.js`) and the
   AI connector (`api/mcp.js`). The venue table is `web/lib/venues.js`.

@@ -10,7 +10,7 @@ A dark, dense desk tool that fills the screen like an app, not a web page that s
 
 Desktop (1000px and wider), full window height, no page scroll:
 
-1. Top bar, 52px: mark and name, site links as pills, a "Proof of concept" tag.
+1. Top bar, 52px: mark and name, the three pages as pills (Scoreboard, Data, Use with AI), a "Built on monte" link and a "Proof of concept" tag. The pages are views of one file at `/`, `/data` and `/ai`. On phones the pages sit in a row under the name.
 2. Second bar, 52px, a rounded panel: "MON" with its price, a Spot or Futures switch (shown once futures hours exist), the hour shown, a "How to read this" button, the three view tabs in the middle, the purple feedback button on the right.
 3. Main grid, 8px gaps: a 300px left rail and one big panel.
    - Rail: purple headline card, "Cheapest first" bars, venue list (scrolls inside itself, notes included).
@@ -58,6 +58,14 @@ System sans, 13px base. Sizes: 12, 12.5, 13, 14, 15, 19, 20, 34 px, plus the hea
 - "How to read this": a light-dismiss panel in plain words, opening with the current numbers as a worked example. Not a blocking dialog.
 - The address keeps the order size, hour and view, so a link shows the same thing. The page refetches every five minutes while open.
 - States: a plain message while loading, when no hour is recorded yet, and on failure (with a reload button).
+
+## The other two pages
+
+Both keep the shell: the top bar, a second bar with the page name and one sentence, the 300px rail led by one purple card, panels on the right, the status bar.
+
+- Data (`/data`). Purple card: the share of hours recorded, with the count behind it. Rail: download (CSV button, JSON link, the two addresses with copy buttons) and a note on the raw recordings. Right: "What is recorded", one row per venue with one cell per hour across the full width (purple on Monad, grey elsewhere, fainter when the hour is partial, dark when missing), the hours count and the taker fee; then every CSV column with its meaning and unit.
+- Use with AI (`/ai`). Purple card: the connector address with a copy button. Rail: how to add it (Claude, Claude Code, Cursor, other) and four questions that copy on click. Right: "Try it here", the same controls as the scoreboard (what to ask for, order size, spot or futures, with fees) sending a real request to the connector, with the request on the left and the answer on the right. Numbers are the brightest thing in the answer; "null" is amber.
+- Monospace is used only for addresses, commands, column names and the request and answer.
 
 ## Motion
 

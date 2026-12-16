@@ -143,7 +143,84 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 .msg p{max-width:60ch}
 .msg button{margin-top:14px;height:34px;padding:0 14px;border:0;border-radius:8px;background:var(--text);color:var(--ink);font-weight:650;font-size:13px}
 
-@media (min-width:1000px){.app{height:100vh}.plot{min-height:0}}
+/* pages beside the scoreboard: Data and Use with AI. Same shell, same panels. */
+body:not([data-page=board]) .sub .b{display:none}
+body:not([data-page=board]) .sub .cta{margin-left:auto}
+body[data-page=board] .lede{display:none}
+.lede{color:var(--text-2);font-size:13px}
+.sub .title:focus{outline:0}
+a.pill{gap:7px;text-decoration:none}
+a.pill:hover{color:var(--text)}
+.page{flex:1;min-height:0;overflow:auto;display:grid;gap:8px;padding:8px;grid-template-columns:300px minmax(0,1fr);align-items:start}
+.page .rail{grid-template-rows:none;align-content:start}
+.col{display:grid;gap:8px;min-width:0}
+.hint{color:var(--text-3);overflow:hidden;text-overflow:ellipsis}
+.body{padding:12px 16px 14px;color:var(--text-2);font-size:13px;line-height:1.5}
+.body>*+*{margin-top:10px}
+.body .seg{width:fit-content;max-width:100%}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 14px;border:0;border-radius:8px;background:var(--text);color:var(--ink);font-weight:650;font-size:13px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#fff;color:var(--ink)}
+.btn.q{background:var(--raised);color:var(--text)}
+.btn.q:hover{background:var(--line);color:var(--text)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.addr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;padding:6px 6px 9px 10px;border-radius:8px;background:var(--raised)}
+.addr b{font-size:12px;font-weight:600;color:var(--text-2)}
+.addr code{grid-column:1/-1;font-size:12px;line-height:1.45;color:var(--text)}
+.addr code span,.url span{white-space:nowrap}
+.copy{flex:none;height:26px;padding:0 9px;border:0;border-radius:6px;background:var(--line);color:var(--text);font-size:12px;font-weight:600;white-space:nowrap}
+.copy:hover{background:#3D3A57}
+/* Data: which hours each venue has */
+.cov{padding:2px 16px 10px;overflow-x:auto}
+.cov .r{display:grid;grid-template-columns:150px minmax(0,1fr) 44px 64px;gap:12px;align-items:center;min-height:27px;font-size:12.5px;border-top:1px solid var(--line-soft)}
+.cov .r.h{min-height:32px;border-top:0;color:var(--text-3);font-size:12px}
+.cov .r.g{min-height:28px;color:var(--text-3);font-size:12px;font-weight:600}
+.cov .r.h+.r.g{border-top:0}
+.cov .nm{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
+.cov .cells{display:grid;height:14px}
+.cov .cells i{border-radius:2px;background:var(--raised)}
+.cov .ax{height:auto}
+.cov .ax span{white-space:nowrap}
+.cov .num{text-align:right}
+.cov .hrs{font-weight:650}
+.cov .none{color:var(--text-3)}
+.defs{margin:0;padding:0 16px 4px;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:0 32px}
+.defs div{padding:9px 0;border-top:1px solid var(--line-soft)}
+.defs dt{font-size:12.5px;color:var(--text)}
+.defs dd{margin:2px 0 0;color:var(--text-2);font-size:13px;line-height:1.45;max-width:62ch}
+.fine a{color:var(--text-2);text-underline-offset:2px}
+/* Use with AI */
+.hero .url{margin:8px 0 12px;font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.hero .btn{background:var(--ink);color:var(--text)}
+.hero .btn:hover{background:#221F36;color:var(--text)}
+.hero .ends.sm{margin-top:12px}
+#app span{padding:0 8px}
+.steps{margin:0;padding-left:18px}
+.steps li+li{margin-top:4px}
+.steps li::marker{color:var(--text-3);font-weight:600}
+.snip{display:grid;gap:8px;justify-items:start;padding:10px 12px;border-radius:8px;background:var(--raised)}
+.snip pre{margin:0;font-size:12px;line-height:1.5;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.asks button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:44px;padding:8px 16px;border:0;border-top:1px solid var(--line-soft);background:transparent;color:var(--text-2);font-size:13px;line-height:1.4;text-align:left}
+.asks button:first-child{border-top:0}
+.asks button:hover{background:var(--line-soft);color:var(--text)}
+.asks em{font-style:normal;font-size:12px;font-weight:600;color:var(--text-3)}
+.asks button:hover em{color:var(--cyan)}
+.con .ctl{border-top:0;border-bottom:1px solid var(--line)}
+.sel{height:34px;padding:0 10px;border:0;border-radius:8px;background:var(--raised);color:var(--text);font:inherit;font-weight:550}
+.io{flex:1;min-height:0;display:grid;grid-template-columns:minmax(240px,2fr) minmax(0,3fr)}
+.io>div{min-width:0;min-height:0;display:flex;flex-direction:column;padding:12px 18px 16px}
+.io>div+div{border-left:1px solid var(--line)}
+.io h3{margin:0 0 6px;min-height:28px;display:flex;align-items:center;gap:10px;font:inherit;font-size:12.5px;color:var(--text-2)}
+.io h3 span{color:var(--text-3)}
+.io pre{margin:0;font-size:12.5px;line-height:1.55;color:var(--text-3);white-space:pre-wrap;overflow-wrap:anywhere}
+.io .ans pre{flex:1;min-height:0;overflow:auto;scrollbar-color:var(--line) transparent}
+.io .s{color:var(--text-2)}.io .n{color:var(--text);font-weight:600}.io .w{color:var(--amber)}
+.io .ask p{margin-top:14px;max-width:46ch;color:var(--text-2);font-size:13px;line-height:1.5}
+.ans[data-state=wait] pre{opacity:.45}
+.ans[data-state=bad] pre,.ans[data-state=fail] pre{color:var(--amber)}
+
+@media (min-width:1000px){.app{height:100vh}.plot{min-height:0}
+  #pAi{overflow:hidden;grid-template-rows:minmax(0,1fr);align-items:stretch}#pAi .rail{overflow:auto}#pAi .con{min-height:0}}
 @media (min-width:1000px) and (max-width:1339px){.stat.s,.ctl .note,.ctl #rHour,.ctl label[for=rHour]{display:none}}
 @media (max-width:999px){
   .main{grid-template-columns:minmax(0,1fr)}
@@ -154,7 +231,19 @@ input[type=range]:disabled{opacity:.4;cursor:default}
   .stats .grow{display:none}
   .stat p:last-child{font-size:28px}
   .status .grow{display:none}
-  .nav{display:none}
+  .top{height:auto;flex-wrap:wrap;gap:2px 12px;padding:8px 12px 4px}
+  .nav{order:3;width:100%;margin:0 -6px;overflow-x:auto}
+  .nav a{height:40px}
+  a.pill{display:none}
+  .page{grid-template-columns:minmax(0,1fr)}
+  .page .rail{display:grid}
+  .io{grid-template-columns:minmax(0,1fr)}
+  .io>div+div{border-left:0;border-top:1px solid var(--line)}
+  .io .ans pre{max-height:420px}
+  .cov .r{grid-template-columns:104px minmax(0,1fr) 34px}
+  .cov .fee,.box>header .hint{display:none}
+  .copy,.btn,.sel{height:40px}
+  .lede{flex-basis:100%;order:4}
   input[type=range]{width:140px;height:44px}
   .tabs button,.cta,.chip,.step,.latest,.seg span{height:40px}
   .step{width:40px}
@@ -165,8 +254,8 @@ input[type=range]:disabled{opacity:.4;cursor:default}
   .sub .cta{order:1}.sub .tabs{order:2}.sub .help{order:3}
 }
 @media (prefers-reduced-motion:no-preference){
-  .tabs button,.nav a,.cta{transition:background-color .15s ease-out,color .15s ease-out}
-  .tabs button:active,.cta:active{scale:.96}
+  .tabs button,.nav a,.cta,.btn,.copy,.asks button{transition:background-color .15s ease-out,color .15s ease-out}
+  .tabs button:active,.cta:active,.btn:active,.copy:active{scale:.96}
 }
 </style>
 </head>
@@ -178,31 +267,32 @@ input[type=range]:disabled{opacity:.4;cursor:default}
       <h1>MON liquidity</h1>
     </span>
     <nav class="nav" aria-label="Site">
-      <a href="/" aria-current="page">Scoreboard</a>
-      <a href="/api/stats">Data</a>
-      <a href="https://github.com/dedeleono/mon-liquidity#use-it-from-an-ai-agent">Use from AI</a>
-      <a href="https://github.com/dedeleono/mon-liquidity">Source</a>
+      <a href="/" data-page="board" aria-current="page">Scoreboard</a>
+      <a href="/data" data-page="data">Data</a>
+      <a href="/ai" data-page="ai">Use with AI</a>
     </nav>
     <span class="grow"></span>
+    <a class="pill" href="https://github.com/monad-xyz/monte">Built on monte<svg aria-hidden="true" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.5h5.5V8M9.5 2.5 2.5 9.5"/></svg></a>
     <span class="pill">Proof of concept</span>
   </header>
 
   <div class="sub">
-    <span class="title">MON</span>
-    <span class="price" id="price"></span>
-    <div class="seg mkt" id="mkt" role="radiogroup" aria-label="Market" hidden>
+    <span class="title" id="subTitle" tabindex="-1">MON</span>
+    <span class="lede" id="lede"></span>
+    <span class="price b" id="price"></span>
+    <div class="seg mkt b" id="mkt" role="radiogroup" aria-label="Market" hidden>
       <label><input type="radio" name="mkt" value="spot" checked><span>Spot</span></label>
       <label><input type="radio" name="mkt" value="perp"><span>Futures</span></label>
     </div>
-    <span class="chip" id="chip">Spot</span>
-    <button type="button" class="chip help" popovertarget="how">How to read this</button>
-    <span class="grow"></span>
-    <div class="tabs" role="tablist" aria-label="View">
+    <span class="chip b" id="chip">Spot</span>
+    <button type="button" class="chip help b" popovertarget="how">How to read this</button>
+    <span class="grow b"></span>
+    <div class="tabs b" role="tablist" aria-label="View">
       <button type="button" role="tab" id="tab-curve" aria-selected="true" aria-controls="plot">Cost by size</button>
       <button type="button" role="tab" id="tab-depth" aria-selected="false" aria-controls="plot">Depth</button>
       <button type="button" role="tab" id="tab-hist" aria-selected="false" aria-controls="plot">Hour by hour</button>
     </div>
-    <span class="grow"></span>
+    <span class="grow b"></span>
     <a class="cta" href="https://github.com/dedeleono/mon-liquidity/issues/new">Give feedback</a>
   </div>
 
@@ -245,7 +335,94 @@ input[type=range]:disabled{opacity:.4;cursor:default}
     </section>
   </main>
 
+  <main class="page" id="pData" hidden>
+    <div class="rail">
+      <section class="hero" aria-labelledby="dHeroT">
+        <h2 id="dHeroT">Share of hours recorded</h2>
+        <p class="fig" id="dFig"></p>
+        <div class="track" aria-hidden="true"><div class="fill" id="dFill"></div></div>
+        <div class="ends"><span id="dEndL"></span><span id="dEndR"></span></div>
+      </section>
+      <section class="box" aria-labelledby="dGetT">
+        <header><h2 id="dGetT">Download</h2></header>
+        <div class="body">
+          <p>Every number on the scoreboard, hour by hour. Free, no key. Seven days are kept.</p>
+          <div class="acts"><a class="btn" href="/api/csv" download>Download CSV</a><a class="btn q" href="/api/stats" target="_blank" rel="noopener">Open JSON</a></div>
+          <p>For a script, read the same files from these addresses. A new hour arrives two minutes past each hour.</p>
+          <div class="addr"><b>CSV</b><button type="button" class="copy" data-copy-from="aCsv" aria-label="Copy the CSV address">Copy</button><code id="aCsv"></code></div>
+          <div class="addr"><b>JSON</b><button type="button" class="copy" data-copy-from="aJson" aria-label="Copy the JSON address">Copy</button><code id="aJson"></code></div>
+        </div>
+      </section>
+      <section class="box" aria-labelledby="dRawT">
+        <header><h2 id="dRawT">Raw recordings</h2></header>
+        <div class="body"><p>The order book recordings themselves, in monte's Avro files, cannot be downloaded yet. They sit on the laptop that records them, and will be offered here once this runs on a server.</p></div>
+      </section>
+    </div>
+    <div class="col">
+      <section class="box" aria-labelledby="dCovT">
+        <header><h2 id="dCovT">What is recorded</h2><span class="hint" id="covSpan"></span></header>
+        <div class="cov" id="cov" role="table" aria-labelledby="dCovT"></div>
+        <div class="fine" id="covFine"></div>
+      </section>
+      <section class="box" aria-labelledby="dColT">
+        <header><h2 id="dColT">Columns in the CSV</h2><span class="hint">One row per venue, hour and order size</span></header>
+        <dl class="defs"><div><dt><code>hour_utc</code></dt><dd>Start of the hour, UTC.</dd></div><div><dt><code>venue</code></dt><dd>Name of the venue.</dd></div><div><dt><code>instrument</code></dt><dd>monte's name for the market, like KURU2.MONUSDC.</dd></div><div><dt><code>market</code></dt><dd>spot, or futures for perpetual contracts.</dd></div><div><dt><code>on_monad</code></dt><dd>yes when the venue is on Monad.</dd></div><div><dt><code>order_usd</code></dt><dd>Order size in US dollars: 100, 1000, 10000, 25000, 50000 or 100000.</dd></div><div><dt><code>cost_bps</code></dt><dd>What one order pays beyond the middle price, in basis points (1 bp is 0.01%). The average of buying and selling, counting only orders within 2% of the best price, before fees. Empty when the size did not fit for at least half the hour.</dd></div><div><dt><code>buy_bps, sell_bps</code></dt><dd>The same cost for buying alone and for selling alone.</dd></div><div><dt><code>worst_moment_bps</code></dt><dd>The dearest moment sampled in the hour. The book is sampled every 10 seconds.</dd></div><div><dt><code>fillable_share</code></dt><dd>Share of the hour the size fitted within 2% on both sides, from 0 to 1.</dd></div><div><dt><code>taker_fee_bps</code></dt><dd>The venue's fee for a new account with no discounts, in basis points, from monte's fee table. It is not part of the costs above.</dd></div><div><dt><code>depth_buy_orders_usd, depth_sell_orders_usd</code></dt><dd>Dollars of buy orders and of sell orders resting within 2% of the best price, averaged over the hour.</dd></div><div><dt><code>best_price_spread_bps</code></dt><dd>Gap between the best buy price and the best sell price, averaged over the hour, in basis points.</dd></div><div><dt><code>traded_usd, trades</code></dt><dd>Dollars traded in the hour, and the number of trades.</dd></div><div><dt><code>price_usd</code></dt><dd>MON price at the start of the hour.</dd></div><div><dt><code>recorded_share</code></dt><dd>Share of the hour with an order book recorded, from 0 to 1.</dd></div></dl>
+        <div class="fine"><p>To turn a cost into dollars: order_usd × cost_bps ÷ 10,000. The JSON holds the same numbers, grouped by venue and hour.</p><p>The recording and the hourly replay are <a href="https://github.com/monad-xyz/monte">monte</a>'s. The step that applies the 2% band, and this page, are in <a href="https://github.com/dedeleono/mon-liquidity">this project's code</a>.</p></div>
+      </section>
+    </div>
+  </main>
+
+  <main class="page" id="pAi" hidden>
+    <div class="rail">
+      <section class="hero" aria-labelledby="aHeroT">
+        <h2 id="aHeroT">Connector address</h2>
+        <p class="url" id="aUrl"></p>
+        <button type="button" class="btn" data-copy-from="aUrl">Copy address</button>
+        <div class="ends sm"><span>Read-only</span><span>No login, no key</span></div>
+      </section>
+      <section class="box" aria-labelledby="aAddT">
+        <header><h2 id="aAddT">Add it to your assistant</h2></header>
+        <div class="body">
+          <div class="seg" id="app" role="radiogroup" aria-labelledby="aAddT">
+            <label><input type="radio" name="app" value="claude" checked><span>Claude</span></label>
+            <label><input type="radio" name="app" value="code"><span>Claude Code</span></label>
+            <label><input type="radio" name="app" value="cursor"><span>Cursor</span></label>
+            <label><input type="radio" name="app" value="other"><span>Other</span></label>
+          </div>
+          <div id="appHow"></div>
+        </div>
+      </section>
+      <section class="box" aria-labelledby="aAskT">
+        <header><h2 id="aAskT">Questions to try</h2></header>
+        <div class="asks" id="asks"></div>
+      </section>
+    </div>
+    <section class="box con" aria-labelledby="aTryT">
+      <header><h2 id="aTryT">Try it here</h2><span class="hint">The request an assistant sends, answered live by the connector</span></header>
+      <div class="ctl">
+        <div class="f"><span id="lblTool">Ask for</span><div class="seg" id="tool" role="radiogroup" aria-labelledby="lblTool">
+          <label><input type="radio" name="tool" value="get_trading_cost" checked><span>Cost</span></label>
+          <label><input type="radio" name="tool" value="get_depth"><span>Depth</span></label>
+          <label><input type="radio" name="tool" value="get_history"><span>History</span></label>
+          <label><input type="radio" name="tool" value="list_venues"><span>Venues</span></label>
+        </div></div>
+        <div class="f" id="fVenue"><label for="cVenue">Venue</label><select class="sel" id="cVenue"></select></div>
+        <div class="f" id="fSize"><span id="lblCS">Order</span><div class="seg" id="cSize" role="radiogroup" aria-labelledby="lblCS"></div></div>
+        <div class="f" id="fMkt"><div class="seg mkt" id="cMkt" role="radiogroup" aria-label="Market">
+          <label><input type="radio" name="cmkt" value="spot" checked><span>Spot</span></label>
+          <label><input type="radio" name="cmkt" value="futures"><span>Futures</span></label>
+        </div></div>
+        <div class="f" id="fFees"><div class="seg"><label><input type="checkbox" id="cFees"><span>With fees</span></label></div></div>
+      </div>
+      <div class="io">
+        <div class="ask"><h3>The assistant asks</h3><pre id="req"></pre><p id="toolDesc"></p></div>
+        <div class="ans" id="ans" data-state="wait"><h3>The connector answers <span id="ansMeta" role="status"></span><span class="grow"></span><button type="button" class="latest" id="retry" hidden>Try again</button></h3><pre id="resp" tabindex="0" aria-labelledby="aTryT"></pre></div>
+      </div>
+    </section>
+  </main>
+
   <footer class="status" id="status"></footer>
+  <p class="sr" id="live" role="status"></p>
 </div>
 
 <div class="how" id="how" popover>
@@ -283,7 +460,7 @@ const hm = (t) => new Date(t).toLocaleString('en-GB', { hour: '2-digit', minute:
 const hourRange = (t) => `${day(t)}, ${hm(t)}–${hm(Date.parse(t) + 36e5)}`;
 const color = (v) => (v.monad ? C.monad : C.cex);
 
-let SIZES = [], ALL = [], HOURS = [], kind = 'spot', fees = false, EVERY = [], HOURS_OF = { spot: [], perp: [] }, sel = 2, hi = 0, view = 'curve', hitSize = [], hitHour = null, hitDepth = null, geo = null, HOME = 0;
+let SIZES = [], ALL = [], HOURS = [], kind = 'spot', fees = false, EVERY = [], HOURS_OF = { spot: [], perp: [] }, sel = 2, hi = 0, view = 'curve', hitSize = [], hitHour = null, hitDepth = null, geo = null, HOME = 0, page = 'board', ready = false;
 let hot = null, hov = null; // venue and size the pointer is on
 const at = (v) => v.byHour[HOURS[hi]];
 const FILL = 0.5; // a size counts as fillable when it fits within 2% of the best price at least half the time
@@ -391,6 +568,7 @@ function paintDepth() {
 function paint() { if (!W || !ALL.length) return; g.clearRect(0, 0, W, H); view === 'curve' ? paintCurve() : view === 'hist' ? paintHist() : paintDepth(); }
 
 function draw() {
+  if (page !== 'board') return; // the other pages have nothing here to refresh
   const s = SIZES[sel], list = ranked(sel), monad = list.filter((v) => v.monad), rest = list.filter((v) => !v.monad);
   const main = monad[0] || list[0], other = monad[0] ? rest[0] : list.length > 1 ? list[list.length - 1] : null, vs = here();
   // hero
@@ -526,7 +704,7 @@ function save() {
   const q = new URLSearchParams(); if (kind === 'perp') q.set('market', 'futures'); if (fees) q.set('fees', '1'); if (SIZES[sel] !== 10000) q.set('size', SIZES[sel]); if (hi !== HOME) q.set('hour', HOURS[hi].slice(0, 13)); if (view !== 'curve') q.set('view', view === 'hist' ? 'hours' : 'depth');
   const h = q.toString(); if (h !== location.hash.slice(1)) history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
 }
-const say = (t, reload) => { $('main').hidden = true; $('msg').hidden = false; $('msgText').textContent = t; $('reload').hidden = !reload; };
+const say = (t, reload) => { ready = false; $('msgText').textContent = t; $('reload').hidden = !reload; show(); };
 
 function load(first) {
   return fetch('/api/stats').then((r) => r.json()).then((d) => {
@@ -536,8 +714,8 @@ function load(first) {
     const data = Object.fromEntries(d.markets.map((m) => [m.instrument, m]));
     const hours = (m) => (m ? Object.fromEntries(m.hours.map((h) => [h.t, Object.assign(h, { fee: (VENUES[m.instrument] || {}).fee })])) : {});
     // every venue the recorder follows is listed, with or without numbers yet
-    EVERY = Object.entries(VENUES).map(([k, meta]) => ({ ...meta, byHour: hours(data[k]) }))
-      .concat(d.markets.filter((m) => !VENUES[m.instrument]).map((m) => ({ name: m.instrument, perp: m.instrument.endsWith('P'), byHour: hours(m) })))
+    EVERY = Object.entries(VENUES).map(([k, meta]) => ({ ...meta, key: k, byHour: hours(data[k]) }))
+      .concat(d.markets.filter((m) => !VENUES[m.instrument]).map((m) => ({ name: m.instrument, key: m.instrument, perp: m.instrument.endsWith('P'), byHour: hours(m) })))
       .sort((a, b) => (b.monad ? 1 : 0) - (a.monad ? 1 : 0) || a.name.localeCompare(b.name));
     const hoursOf = (perp) => [...new Set(EVERY.filter((v) => !!v.perp === perp).flatMap((v) => Object.keys(v.byHour)))].sort();
     HOURS_OF = { spot: hoursOf(false), perp: hoursOf(true) };
@@ -549,9 +727,152 @@ function load(first) {
     sel = Math.max(0, SIZES.indexOf(wantSize)); setKind(wantKind, wantHour);
     if (first && q.get('view')) view = { hours: 'hist', depth: 'depth' }[q.get('view')] || 'curve';
     if ($('seg').children.length !== SIZES.length) $('seg').innerHTML = SIZES.map((x, i) => `<label><input type="radio" name="size" value="${i}" aria-label="${size$(x)}"><span aria-hidden="true">${sizeK(x)}</span></label>`).join('');
-    $('msg').hidden = true; $('main').hidden = false; setView(view); fit();
+    ready = true; setView(view); fillVenues(); show();
   }).catch(() => { if (first) say('Unable to load the numbers. Check your connection, then reload.', true); });
 }
+// ---- the three pages: Scoreboard (/), Data (/data), Use with AI (/ai) ----
+const PAGE = { '/data': 'data', '/ai': 'ai' };
+const HEAD = {
+  board: ['MON', '', 'MON liquidity: cost to trade MON on each exchange'],
+  data: ['Data', 'Every number on the scoreboard, free to download.', 'Data: MON liquidity'],
+  ai: ['Use with AI', 'Let an AI assistant read these numbers and answer questions about them.', 'Use with AI: MON liquidity'],
+};
+function show(focus) {
+  page = PAGE[location.pathname.replace(/\/+$/, '')] || 'board';
+  document.body.dataset.page = page;
+  document.querySelectorAll('.nav a').forEach((a) => { if (a.dataset.page === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('subTitle').textContent = HEAD[page][0]; $('lede').textContent = HEAD[page][1]; document.title = HEAD[page][2];
+  $('msg').hidden = ready || page === 'ai'; $('main').hidden = !(ready && page === 'board'); $('pData').hidden = !(ready && page === 'data'); $('pAi').hidden = page !== 'ai';
+  if (page === 'board') { if (ready) { draw(); fit(); } else $('status').textContent = ''; }
+  else {
+    $('status').innerHTML = '<span><i></i>Recorded with monte on one laptop</span><span class="grow"></span><span>A new hour arrives two minutes past each hour, UTC.</span>';
+    if (page === 'data' && ready) drawData();
+    if (page === 'ai') openCon();
+  }
+  if (focus) { $('subTitle').focus(); document.querySelectorAll('.page').forEach((el) => { el.scrollTop = 0; }); scrollTo(0, 0); }
+}
+document.querySelector('.nav').addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-page]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+  e.preventDefault(); if (a.dataset.page !== page) { history.pushState(null, '', a.getAttribute('href')); show(true); }
+});
+addEventListener('popstate', () => show(false));
+
+// copy buttons: the text of another element, or the button's own
+function flash(b, t) { const el = b.querySelector('em') || b; el.dataset.was ??= el.textContent; el.textContent = t; $('live').textContent = t; clearTimeout(el.timer); el.timer = setTimeout(() => { el.textContent = el.dataset.was; $('live').textContent = ''; }, 1600); }
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-copy],[data-copy-from]'); if (!b) return;
+  const src = b.dataset.copyFrom ? $(b.dataset.copyFrom) : null, t = src ? src.textContent : b.dataset.copy;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => flash(b, 'Copied'), () => {
+    if (src) { const r = document.createRange(); r.selectNodeContents(src); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); flash(b, 'Selected'); } else flash(b, 'Not copied');
+  });
+});
+
+// ---- Data: which hours each venue has ----
+const addr = (id, path) => { $(id).innerHTML = `<span>${esc(location.origin)}</span><wbr><span>${path}</span>`; }; // breaks only before the path
+addr('aCsv', '/api/csv'); addr('aJson', '/api/stats');
+function drawData() {
+  const box = $('cov'), all = [...new Set(EVERY.flatMap((v) => Object.keys(v.byHour)))].sort(); if (!all.length) return;
+  const t0 = Date.parse(all[0]), t1 = Date.parse(all[all.length - 1]), N = Math.round((t1 - t0) / 36e5) + 1;
+  const iso = (k) => new Date(t0 + k * 36e5).toISOString().replace('.000Z', 'Z');
+  // one row per venue: recorded hours out of the hours since its first one
+  const rows = EVERY.map((v) => { const hs = Object.keys(v.byHour).sort(); return { v, got: hs.length, of: hs.length ? Math.round((t1 - Date.parse(hs[0])) / 36e5) + 1 : 0 }; });
+  const got = rows.reduce((a, r) => a + r.got, 0), of = rows.reduce((a, r) => a + r.of, 0), on = rows.filter((r) => r.got).length, pct = share(got / of);
+  $('dFig').textContent = pct; $('dFig').style.fontSize = (pct.length > 3 ? 104 : 128) + 'px'; $('dFill').style.width = pct;
+  $('dEndL').textContent = `${got} of ${of} hours, ${on} venues`; $('dEndR').textContent = `since ${day(all[0])}`;
+  $('covSpan').textContent = `${day(all[0])}, ${hm(all[0])} to ${day(t1 + 36e5)}, ${hm(t1 + 36e5)} UTC. One cell is one hour.`;
+  // cells shrink with the number of hours; labels go where there is room for them
+  const wide = innerWidth >= 1000, room = Math.max(120, (box.clientWidth || 700) - 32 - (wide ? 150 + 44 + 64 + 36 : 104 + 34 + 24));
+  const gap = N > 96 ? 0 : N > 48 ? 1 : 2, cw = Math.max(1, (room - gap * (N - 1)) / N), cols = `grid-template-columns:repeat(${N},minmax(1px,1fr));gap:${gap}px`;
+  const span = Math.min(N, Math.max(1, Math.ceil(100 / (cw + gap)))), labels = [];
+  labels.push(`<span style="grid-column:1/span ${span}">${day(t0)}, ${hm(t0)}</span>`);
+  for (let k = span + 1, last = -span; k < N - 2 * span; k++) if (new Date(t0 + k * 36e5).getUTCHours() === 0 && k - last > span) { labels.push(`<span style="grid-column:${k + 1}/span ${span}">${day(t0 + k * 36e5)}</span>`); last = k; }
+  if (N >= 2 * span) labels.push(`<span style="grid-column:${N - span + 1}/span ${span};text-align:right">${hm(t1 + 36e5)}</span>`);
+  const fee = (v) => (v.pool ? 'In price' : v.fee != null ? +(v.fee / 100).toFixed(3) + '%' : 'n/a');
+  const row = ({ v, got }) => `<div class="r" role="row"><span class="nm" role="cell"><i class="dot" style="background:${color(v)}"></i>${esc(v.name)}${v.note ? '<b class="tag">Partial</b>' : ''}</span>` +
+    (got ? `<span class="cells" role="cell" aria-label="${got} hours recorded" style="${cols}">` + Array.from({ length: N }, (_, k) => { const h = v.byHour[iso(k)], b = h && h.x ? h.x.book : 1;
+      return h ? `<i style="background:${color(v)};opacity:${(0.4 + 0.6 * b).toFixed(2)}" title="${hourRange(iso(k))} UTC: recorded${b < 0.95 ? ` for ${share(b)} of the hour` : ''}"></i>` : `<i title="${hourRange(iso(k))} UTC: not recorded"></i>`; }).join('') + '</span>'
+      : '<span class="none" role="cell">Not recorded</span>') +
+    `<span class="num hrs" role="cell">${got || ''}</span><span class="num fee" role="cell">${fee(v)}</span></div>`;
+  const group = (name, perp) => { const rs = rows.filter((r) => !!r.v.perp === perp); return rs.length ? `<div class="r g" role="row"><span role="cell">${name}</span></div>` + rs.map(row).join('') : ''; };
+  box.innerHTML = `<div class="r h" role="row"><span role="columnheader">Venue</span><span class="cells ax" role="columnheader" style="${cols}">${labels.join('')}</span><span class="num" role="columnheader">Hours</span><span class="num fee" role="columnheader">Taker fee</span></div>` +
+    group('Spot', false) + group('Futures', true);
+  $('covFine').innerHTML = EVERY.filter((v) => v.note || (v.miss && !Object.keys(v.byHour).length)).map((v) => esc(v.note || v.miss))
+    .concat(['An empty cell is an hour the laptop was not recording. Kuru and Crystal are filled in from the chain afterwards. The exchanges cannot be.', 'A fainter cell is an hour recorded only in part. The taker fee is the rate for a new account, as monte lists it.'])
+    .filter((n, k, a) => a.indexOf(n) === k).map((n) => `<p>${n}</p>`).join('');
+}
+new ResizeObserver(() => { if (page === 'data' && ready) drawData(); }).observe($('pData'));
+
+// ---- Use with AI: the address, how to add it, and a live request ----
+const MCP = location.origin + '/api/mcp', ORDER = [100, 1000, 10000, 25000, 50000, 100000];
+const con = { tool: 'get_trading_cost', size: 1, market: 'spot', fees: false, venue: 'KURU2.MONUSDC', seq: 0, open: false };
+const TOOLS = { // what each tool returns; replaced by the connector's own words once it answers
+  get_trading_cost: 'What one order of a given dollar size costs on each venue in one hour, cheapest first.',
+  get_depth: 'Each venue\'s depth within 2% of the best price, its spread, the amount traded and the price, for one hour.',
+  get_history: 'One venue hour by hour: the cost of one order size, depth, the amount traded and the price.',
+  list_venues: 'Every venue tracked for MON, its fee, the hours recorded for it, and known gaps.',
+};
+const HOW = {
+  claude: '<ol class="steps"><li>Open Settings, then Connectors.</li><li>Choose "Add custom connector".</li><li>Paste the address and save.</li><li>Ask your question in a new chat.</li></ol>',
+  code: () => `<p>Run this once in a terminal:</p><div class="snip"><pre id="snip">claude mcp add --transport http mon-liquidity ${esc(MCP)}</pre><button type="button" class="copy" data-copy-from="snip">Copy</button></div>`,
+  cursor: () => `<p>Add this to the file ~/.cursor/mcp.json:</p><div class="snip"><pre id="snip">${esc(JSON.stringify({ mcpServers: { 'mon-liquidity': { url: MCP } } }, null, 2))}</pre><button type="button" class="copy" data-copy-from="snip">Copy</button></div>`,
+  other: '<p>Any assistant that supports the Model Context Protocol over HTTP can use it. Give it the address above. There is no key and nothing to sign in to.</p>',
+};
+const ASKS = ['What does it cost to trade $10,000 of MON on Kuru compared with Binance right now?', 'With fees included, where is a $1,000 MON trade cheapest?', 'Which venue has the deepest MON market, and how much could I sell within 2%?', 'Has trading MON on Kuru got cheaper or dearer over the last 24 hours?'];
+addr('aUrl', '/api/mcp');
+$('asks').innerHTML = ASKS.map((q) => `<button type="button" data-copy="${esc(q)}"><span>${esc(q)}</span><em>Copy</em></button>`).join('');
+$('cSize').innerHTML = ORDER.map((x, i) => `<label><input type="radio" name="csize" value="${i}"${i === con.size ? ' checked' : ''} aria-label="${size$(x)}"><span aria-hidden="true">${sizeK(x)}</span></label>`).join('');
+const setApp = (k) => { $('appHow').innerHTML = typeof HOW[k] === 'function' ? HOW[k]() : HOW[k]; };
+$('app').addEventListener('change', (e) => setApp(e.target.value)); setApp('claude');
+// the venues History can be asked for: the ones with hours recorded, once the numbers are in
+function fillVenues() { const vs = EVERY.filter((v) => Object.keys(v.byHour).length); if (!vs.length) return;
+  $('cVenue').innerHTML = vs.map((v) => `<option value="${esc(v.key)}"${v.key === con.venue ? ' selected' : ''}>${esc(v.name)}, ${v.perp ? 'futures' : 'spot'}</option>`).join(''); con.venue = $('cVenue').value; }
+$('cVenue').innerHTML = '<option value="KURU2.MONUSDC">Kuru, spot</option><option value="BINANCE.MONUSDT">Binance, spot</option>';
+
+// JSON as text, with the numbers brightest
+function pretty(v, ind = '') {
+  const tag = (c, t) => `<span class="${c}">${esc(t)}</span>`;
+  if (v === null) return tag('w', 'null');
+  if (typeof v === 'number' || typeof v === 'boolean') return tag('n', String(v));
+  if (typeof v === 'string') return tag('s', JSON.stringify(v));
+  const arr = Array.isArray(v), keys = arr ? v : Object.keys(v), nx = ind + '  ';
+  if (!keys.length) return arr ? '[]' : '{}';
+  if (arr && v.every((x) => x === null || typeof x !== 'object')) return '[' + v.map((x) => pretty(x)).join(', ') + ']';
+  return (arr ? '[' : '{') + '\n' + (arr ? v.map((x) => nx + pretty(x, nx)) : keys.map((k) => nx + esc(JSON.stringify(k)) + ': ' + pretty(v[k], nx))).join(',\n') + '\n' + ind + (arr ? ']' : '}');
+}
+// one request to the connector, the way an assistant sends it (protocol 2026-07-28: no handshake)
+function rpc(method, params, name) {
+  const meta = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientInfo': { name: 'mon-liquidity-page', version: '1' }, 'io.modelcontextprotocol/clientCapabilities': {} };
+  return fetch('/api/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': '2026-07-28', 'Mcp-Method': method, ...(name ? { 'Mcp-Name': name } : {}) },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params: { ...params, _meta: meta } }) })
+    .then((r) => r.text()).then((t) => { const d = JSON.parse(t.trim().startsWith('{') ? t : (t.match(/^data: ?(.*)$/m) || [])[1]); if (d.error) throw new Error(d.error.message); return d.result; });
+}
+function ask() {
+  const t = con.tool, size = ORDER[con.size];
+  const args = t === 'get_trading_cost' ? { size_usd: size, market: con.market, include_fees: con.fees } : t === 'get_depth' ? { market: con.market }
+    : t === 'get_history' ? { instrument: con.venue, size_usd: size, include_fees: con.fees, last_hours: 24 } : {};
+  $('fSize').hidden = $('fFees').hidden = !(t === 'get_trading_cost' || t === 'get_history'); $('fMkt').hidden = !(t === 'get_trading_cost' || t === 'get_depth'); $('fVenue').hidden = t !== 'get_history';
+  $('req').innerHTML = pretty({ name: t, arguments: args }); $('toolDesc').textContent = TOOLS[t];
+  const n = ++con.seq, t0 = performance.now(), ans = $('ans');
+  ans.dataset.state = 'wait'; $('ansMeta').textContent = 'Asking the connector'; $('retry').hidden = true;
+  rpc('tools/call', { name: t, arguments: args }, t).then((res) => {
+    if (n !== con.seq) return;
+    const txt = (res.content && res.content[0] && res.content[0].text) || ''; let out = null; try { out = JSON.parse(txt); } catch (e) { /* a plain sentence, shown as it is */ }
+    $('resp').innerHTML = out ? pretty(out) : esc(txt); $('resp').scrollTop = 0;
+    ans.dataset.state = res.isError ? 'bad' : 'ok'; $('ansMeta').textContent = `in ${Math.round(performance.now() - t0)} ms`;
+  }).catch(() => { if (n !== con.seq) return; ans.dataset.state = 'fail'; $('resp').textContent = 'The connector did not answer. Check your connection, then try again.'; $('ansMeta').textContent = ''; $('retry').hidden = false; });
+}
+function openCon() {
+  if (con.open) return; con.open = true; ask();
+  rpc('tools/list', {}).then((res) => { (res.tools || []).forEach((x) => { if (TOOLS[x.name]) TOOLS[x.name] = x.description; }); $('toolDesc').textContent = TOOLS[con.tool]; }).catch(() => {});
+}
+$('tool').addEventListener('change', (e) => { con.tool = e.target.value; ask(); });
+$('cSize').addEventListener('change', (e) => { con.size = +e.target.value; ask(); });
+$('cMkt').addEventListener('change', (e) => { con.market = e.target.value; ask(); });
+$('cFees').addEventListener('change', (e) => { con.fees = e.target.checked; ask(); });
+$('cVenue').addEventListener('change', (e) => { con.venue = e.target.value; ask(); });
+$('retry').addEventListener('click', ask);
+
+show();
 load(true);
 // new hours arrive on their own while the page stays open
 setInterval(() => { if (!document.hidden) load(false); }, 5 * 60 * 1000);
