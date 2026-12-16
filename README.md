@@ -1,11 +1,60 @@
 # mon-liquidity
 
-How much does it cost to trade MON on each exchange, right now and over time?
+How much does it cost to trade MON on each venue, right now and over time?
+
+Live page: https://mon-liquidity.vercel.app
 
 This is a proof of concept. It runs [monte](https://github.com/monad-xyz/monte)'s
-recorders on one machine, turns the recordings into hourly cost-to-trade numbers,
-and shows them on a page.
+recorders on one machine, turns the recordings into hourly numbers, and shows
+them on a page and to AI agents.
 
 Monte is used as-is. Nothing here changes it. The workflow in
 `.github/workflows/build-monte.yml` compiles a pinned monte commit and the
 machine that records downloads the result.
+
+## What is measured
+
+Every hour, for each venue, from the recorded order book sampled every 10 seconds:
+
+- **Cost by order size** ($100 to $100,000): what an order pays beyond the middle
+  price, in basis points, buying and selling apart, plus the worst sampled moment.
+- **Depth within 2%**: dollars of orders resting within 2% of the best price, per side.
+- **Fill share**: how much of the hour each size fits inside that 2% band.
+- Best-price spread, amount traded, number of trades and price (monte's own hourly stats).
+
+Every venue is measured inside the same band, 2% from the best price. Fees are
+left out by default. "With fees" adds each venue's taker fee for a new account,
+taken from monte's own fee table. A Uniswap pool's fee is part of its price, so
+it is always counted. Funding on futures and network fees are not counted.
+
+Venues: Kuru, Crystal and the Uniswap v3 and v4 MON/USDC pools on Monad; Coinbase,
+Kraken, Binance, Bybit and OKX spot; Binance, Bybit, OKX and Lighter futures.
+
+## Use it from an AI agent
+
+The same numbers are served as a [Model Context Protocol](https://modelcontextprotocol.io)
+server. It is read-only and needs no login:
+
+    https://mon-liquidity.vercel.app/api/mcp
+
+- Claude (web or desktop): Settings, Connectors, Add custom connector, paste the address.
+- Claude Code: `claude mcp add --transport http mon-liquidity https://mon-liquidity.vercel.app/api/mcp`
+- Any other client that speaks MCP over HTTP: use the address as the server URL.
+
+Tools: `list_venues`, `get_trading_cost`, `get_depth`, `get_history`.
+
+The raw numbers are also plain JSON at https://mon-liquidity.vercel.app/api/stats.
+
+## Known gaps
+
+- It records on one laptop, so hours go missing when it sleeps. Seven days are kept.
+- Kuru's book is partial: orders placed before recording began are missing until
+  they change, so its cost reads higher than it really is.
+- Hyperliquid is not recorded yet.
+
+## Layout
+
+- `run/` starts the recorders (`start.sh`), computes the hourly numbers
+  (`hourly.sh`, `extra_stats.py`) and loads them into the database.
+- `web/` is the page (`index.html`), the JSON endpoint (`api/stats.js`) and the
+  AI connector (`api/mcp.js`). The venue table is `web/lib/venues.js`.
