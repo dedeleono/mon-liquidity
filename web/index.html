@@ -82,7 +82,9 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .stat p:first-child{font-size:12.5px;color:var(--text-2)}
 .stat p:last-child{font-size:34px;font-weight:650;letter-spacing:-.035em;line-height:1.15}
 .stat.s p:last-child{font-size:20px}
-.plot{flex:1;min-height:320px;border-top:1px solid var(--line);position:relative;cursor:pointer;overflow:hidden}
+.view{flex:1;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.view .tabs{flex:none;padding:10px 12px 4px}
+.plot{flex:1;min-height:320px;position:relative;cursor:pointer;overflow:hidden}
 .plot canvas{position:absolute;inset:0}
 .ctl{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;min-height:54px;padding:8px 18px;border-top:1px solid var(--line)}
 .ctl label{color:var(--text-2)}
@@ -127,24 +129,43 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 .help{border:0;color:var(--text)}
 .help:hover{background:var(--line)}
 .price{font-size:15px;color:var(--text-2)}
-.how{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;padding:20px 22px 22px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text-2);font:14px/1.5 var(--font);box-shadow:0 24px 60px rgb(0 0 0 / .6)}
+.how{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 48px);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text-2);font:14px/1.5 var(--font);box-shadow:0 24px 60px rgb(0 0 0 / .6);overflow:hidden}
+.how:popover-open{display:flex;flex-direction:column}
 .how::backdrop{background:rgb(10 9 18 / .6)}
-.how header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}
-.how h2{font-size:19px;font-weight:650;letter-spacing:-.02em;color:var(--text)}
-.how h3{margin:16px 0 2px;font:inherit;font-weight:650;color:var(--text)}
-.how .now{padding:10px 12px;border-radius:8px;background:var(--raised);color:var(--text)}
-.how a{text-underline-offset:2px}
+.how header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 14px 0 24px}
+.how h2{font-size:13px;font-weight:600;color:var(--text-2)}
+.slides{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slides:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding:10px 24px 12px;overflow-y:auto}
+.slide h3{margin:0 0 12px;font-size:26px;font-weight:650;letter-spacing:-.03em;line-height:1.15;color:var(--text)}
+.slide p{max-width:56ch;font-size:15px;line-height:1.55}
+.slide p+p{margin-top:10px}
+.slide .now{margin-top:16px;padding:11px 14px;border-radius:10px;background:var(--raised);color:var(--text);font-size:14px}
+.how footer{flex:none;padding:12px 14px 14px 24px;border-top:1px solid var(--line-soft)}
+/* carousel controls: dots lead, Back and Next trail */
+.pg{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.pg .dots{display:flex;margin-left:-9px}
+.pg .dots button{display:grid;place-items:center;width:26px;height:32px;padding:0;border:0;border-radius:6px;background:none}
+.pg .dots i{display:block;width:8px;height:8px;border-radius:99px;background:var(--line)}
+.pg .dots button:hover i{background:var(--text-3)}
+.pg .dots [aria-current=true] i{width:22px;background:var(--text)}
+.pg .at{color:var(--text-3);font-size:12.5px;font-variant-numeric:tabular-nums}
+.pg .go{margin-left:auto;display:flex;gap:8px}
+.pg .go .btn{min-width:76px}
+
 /* walkthrough (driver.js) in the site's own look */
-.driver-popover.tour{width:340px;max-width:calc(100vw - 24px);padding:16px 16px 14px;border:1px solid var(--line);border-radius:12px;background:var(--raised);color:var(--text-2);font-family:var(--font);box-shadow:0 18px 50px rgb(0 0 0 / .55)}
-.driver-popover.tour .driver-popover-title{padding-right:26px;color:var(--text);font-size:16px;font-weight:650;letter-spacing:-.01em;line-height:1.3}
-.driver-popover.tour .driver-popover-description{margin-top:6px;font-size:13.5px;line-height:1.5}
+.driver-popover.tour{width:348px;max-width:calc(100vw - 24px);padding:18px 18px 16px;border:1px solid var(--line);border-radius:12px;background:var(--raised);color:var(--text-2);font-family:var(--font);box-shadow:0 18px 50px rgb(0 0 0 / .55)}
+.driver-popover.tour .tour-k{margin-bottom:6px;color:var(--text-3);font-size:12px;font-weight:550;line-height:1;font-variant-numeric:tabular-nums}
+.driver-popover.tour .driver-popover-title{padding-right:26px;color:var(--text);font-size:18px;font-weight:650;letter-spacing:-.02em;line-height:1.25}
+.driver-popover.tour .driver-popover-description{margin-top:8px;font-size:13.5px;line-height:1.5}
 .driver-popover.tour .driver-popover-description b{color:var(--text);font-weight:600}
-.driver-popover.tour .driver-popover-description span{display:block;margin-top:6px}
+.driver-popover.tour .driver-popover-description span{display:block;margin-top:8px}
 .driver-popover.tour .driver-popover-close-btn{top:8px;right:8px;width:28px;height:28px;border-radius:6px;color:var(--text-3);font-size:20px;line-height:28px}
 .driver-popover.tour .driver-popover-close-btn:hover,.driver-popover.tour .driver-popover-close-btn:focus-visible{background:var(--line);color:var(--text)}
-.driver-popover.tour .driver-popover-footer{margin-top:14px}
+.driver-popover.tour .driver-popover-footer{margin-top:16px}
 .driver-popover.tour .driver-popover-progress-text{color:var(--text-3);font-size:12.5px;font-variant-numeric:tabular-nums}
-.driver-popover.tour .driver-popover-footer-btn{height:32px;padding:0 13px;border:0;border-radius:8px;background:var(--line);color:var(--text);font-size:13px;font-weight:600;line-height:32px;text-shadow:none}
+.driver-popover.tour .driver-popover-footer-btn{min-width:64px;height:32px;padding:0 13px;text-align:center;border:0;border-radius:8px;background:var(--line);color:var(--text);font-size:13px;font-weight:600;line-height:32px;text-shadow:none}
 .driver-popover.tour .driver-popover-footer-btn:hover,.driver-popover.tour .driver-popover-footer-btn:focus-visible{background:#383650}
 .driver-popover.tour .driver-popover-next-btn{background:var(--text);color:var(--ink)}
 .driver-popover.tour .driver-popover-next-btn:hover,.driver-popover.tour .driver-popover-next-btn:focus-visible{background:#fff}
@@ -155,8 +176,7 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 .driver-popover.tour .driver-popover-arrow-side-right{border-top-color:#0000;border-bottom-color:#0000;border-left-color:#0000}
 .driver-popover.tour .driver-popover-arrow-side-top{border-bottom-color:#0000;border-left-color:#0000;border-right-color:#0000}
 .driver-popover.tour .driver-popover-arrow-side-bottom{border-top-color:#0000;border-left-color:#0000;border-right-color:#0000}
-.driver-popover.tour.slim{width:292px}
-.driver-popover.tour .more{display:block;margin-top:10px;padding:0;border:0;background:none;color:var(--text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.driver-popover.tour.slim{width:296px}
 #tour svg{flex:none;opacity:.8}
 /* status bar */
 .status{min-height:26px;flex:none;display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;padding:4px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--text-3)}
@@ -242,19 +262,17 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .btn.sm{height:30px;padding:0 11px;font-size:12.5px}
 .alt{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:10px 16px 12px 50px;border-top:1px solid var(--line-soft);color:var(--text-2);font-size:12.5px;line-height:1.5}
 .alt:empty{display:none}
-.asks{padding:8px}
-.asks label{position:relative;display:block;cursor:pointer}
-.asks input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.asks span{display:block;padding:9px 12px;border-radius:8px;color:var(--text-2);font-size:14px;line-height:1.4}
-.asks label:hover span{color:var(--text)}
-.asks input:checked+span{background:var(--raised);color:var(--text);font-weight:600}
-.asks input:focus-visible+span{outline:2px solid var(--cyan);outline-offset:-2px}
-.reply{padding:20px 20px 16px;border-top:1px solid var(--line)}
-.box.qa{overflow:auto;scrollbar-color:var(--line) transparent}
-.box.qa>header{position:sticky;top:0;z-index:1;background:var(--panel)}
-.box.qa>*{flex:none}
-.reply .first{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
-.reply .lead{max-width:24em;font-size:24px;font-weight:650;letter-spacing:-.03em;line-height:1.2;color:var(--text);text-wrap:balance}
+.reply{flex:1;min-height:0;overflow:auto;padding:16px 20px;scrollbar-color:var(--line) transparent}
+.reply .k{color:var(--text-3);font-size:12px;font-weight:550}
+.reply .k span{margin-left:6px;font-variant-numeric:tabular-nums}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:4px 20px;margin-bottom:22px;padding:14px 16px;border-radius:10px;background:var(--raised)}
+.ask .k{grid-column:1/3}
+.ask .q{max-width:62ch;color:var(--text);font-size:15px;font-weight:550;line-height:1.45}
+.ask .btn{background:var(--line);color:var(--text)}
+.ask .btn:hover{background:#383650}
+.box.qa>footer{flex:none;padding:10px 14px 10px 20px;border-top:1px solid var(--line)}
+
+.reply .lead{max-width:24em;margin-top:4px;font-size:24px;font-weight:650;letter-spacing:-.03em;line-height:1.2;color:var(--text);text-wrap:balance}
 .reply .note{margin-top:8px;max-width:68ch;color:var(--text-2);font-size:13px;line-height:1.5}
 .rows{max-width:640px;margin-top:18px}
 .rows div{display:grid;grid-template-columns:104px minmax(0,1fr) var(--val,84px);gap:12px;align-items:center;height:28px;font-size:13px}
@@ -283,7 +301,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   .main{grid-template-columns:minmax(0,1fr)}
   .rail{display:contents}
   .hero{order:1}.stage{order:2}.rail .box{order:3}
-  .plot{flex:none;height:340px}
+  .view{flex:none}.plot{flex:none;height:340px}
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
   .stats .grow{display:none}
   .stat p:last-child{font-size:28px}
@@ -300,7 +318,8 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   .col .hero{order:0}
   .field code{overflow-wrap:anywhere}
   .field code span{white-space:normal}
-  .reply .first{flex-direction:column;gap:12px}
+  .ask{grid-template-columns:minmax(0,1fr)}.ask .k{grid-column:auto}.ask .btn{justify-self:start;margin-top:8px}
+  .reply{overflow:visible}
   .cov .r{grid-template-columns:104px minmax(0,1fr) 34px}
   .cov .fee,.box>header .hint{display:none}
   .copy,.btn,.btn.sm,.sel{height:40px}
@@ -314,10 +333,11 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   .seg span{padding:0 9px}
   .ctl .f{flex-wrap:wrap}
   .sub{padding:8px 8px 8px 12px}
-  .sub .chip:not(.help),.sub .grow~.grow{display:none}
-  .sub .cta{order:1}.sub .tabs{order:2}.sub .help{order:3}
+  .sub .chip:not(.help){display:none}
+  .sub .cta{order:1}.sub .help{order:3}.view .tabs{padding:10px 10px 4px;overflow-x:auto}
 }
 @media (prefers-reduced-motion:no-preference){
+  .pg .dots i{transition:width .15s ease-out,background-color .15s ease-out}
   .tabs button,.nav a,.cta,.btn,.copy{transition:background-color .15s ease-out,color .15s ease-out}
   .tabs button:active,.cta:active,.btn:active,.copy:active{scale:.96}
   .raw summary svg{transition:rotate .15s ease-out}
@@ -350,14 +370,9 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
       <label><input type="radio" name="mkt" value="perp"><span>Futures</span></label>
     </div>
     <span class="chip b" id="chip">Spot</span>
+    <span class="grow"></span>
     <button type="button" class="chip help" id="tour"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.6v8.8a.5.5 0 0 0 .77.42l6.6-4.4a.5.5 0 0 0 0-.84l-6.6-4.4A.5.5 0 0 0 3 1.6Z"/></svg>Take the tour</button>
-    <span class="grow b"></span>
-    <div class="tabs b" role="tablist" aria-label="View">
-      <button type="button" role="tab" id="tab-curve" aria-selected="true" aria-controls="plot">Cost by size</button>
-      <button type="button" role="tab" id="tab-depth" aria-selected="false" aria-controls="plot">Depth</button>
-      <button type="button" role="tab" id="tab-hist" aria-selected="false" aria-controls="plot">Hour by hour</button>
-    </div>
-    <span class="grow b"></span>
+    <button type="button" class="chip help b" id="howBtn" popovertarget="how">How it works</button>
     <a class="cta" href="https://github.com/dedeleono/mon-liquidity/issues/new">Give feedback</a>
   </div>
 
@@ -383,7 +398,14 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 
     <section class="stage" aria-label="Cost chart">
       <div class="stats" id="stats"></div>
-      <div class="plot" id="plot" role="tabpanel"><canvas id="cv" role="img"></canvas><div class="tip" id="tip" hidden></div></div>
+      <div class="view" id="view">
+        <div class="tabs" role="tablist" aria-label="Chart view">
+          <button type="button" role="tab" id="tab-curve" aria-selected="true" aria-controls="plot">Cost by size</button>
+          <button type="button" role="tab" id="tab-depth" aria-selected="false" aria-controls="plot">Depth</button>
+          <button type="button" role="tab" id="tab-hist" aria-selected="false" aria-controls="plot">Hour by hour</button>
+        </div>
+        <div class="plot" id="plot" role="tabpanel"><canvas id="cv" role="img"></canvas><div class="tip" id="tip" hidden></div></div>
+      </div>
       <table class="sr" id="srTable"></table>
       <div class="ctl">
         <div class="f"><span class="lbl" id="lblSize">Order</span><div class="seg" id="seg" role="radiogroup" aria-labelledby="lblSize"></div>
@@ -459,10 +481,11 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
       </section>
     </div>
     <section class="box qa" aria-labelledby="aAskT">
-      <header><h2 id="aAskT">What you can ask</h2><span class="hint">Questions a trader would ask, answered live by the connector. Your assistant will word it its own way.</span></header>
-      <div class="asks" id="asks" role="radiogroup" aria-labelledby="aAskT"></div>
+      <header><h2 id="aAskT">What you can ask</h2><span class="hint">Questions a trader would ask, answered live by the connector</span></header>
       <div class="reply" id="reply" data-state="wait">
-        <div class="first"><p class="lead" id="lead" role="status">Asking the connector</p><button type="button" class="btn q sm" id="copyQ" data-copy="">Copy question</button></div>
+        <div class="ask"><p class="k">Question <span id="askN"></span></p><p class="q" id="askQ"></p><button type="button" class="btn sm" id="copyQ" data-copy="">Copy question</button></div>
+        <p class="k">Answer</p>
+        <p class="lead" id="lead" role="status">Asking the connector</p>
         <p class="note" id="note"></p>
         <div class="rows" id="rows"></div>
         <button type="button" class="btn q sm" id="retry" hidden>Try again</button>
@@ -471,6 +494,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
           <div class="io"><div><h3>The assistant asks</h3><pre id="req"></pre></div><div><h3>The connector answers</h3><pre id="resp" tabindex="0" aria-label="The connector's raw answer"></pre></div></div>
         </details>
       </div>
+      <footer class="pg" id="askPg"><div class="dots"></div><div class="go"><button type="button" class="btn q" data-go="-1">Back</button><button type="button" class="btn q" data-go="1">Next question</button></div></footer>
     </section>
   </main>
 
@@ -478,21 +502,33 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   <p class="sr" id="live" role="status"></p>
 </div>
 
-<div class="how" id="how" popover>
-  <header><h2>How it is measured</h2><button type="button" class="latest" popovertarget="how" popovertargetaction="hide">Close</button></header>
-  <p class="now" id="howNow"></p>
-  <h3>What the cost is</h3>
-  <p>To buy or sell MON straight away you pay a little worse than the middle price. That difference is the cost shown here. It is given in dollars and in basis points (bps): 1 bp is 0.01% of the order. Bigger orders reach deeper into the order book, so they cost more. Exchange fees are left out until you switch on "With fees". That adds each venue's taker fee for a new account with no discounts, as monte lists them. Bigger accounts pay less, so treat it as the top of the range.</p>
-  <h3>How it is measured</h3>
-  <p><a href="https://github.com/monad-xyz/monte">monte</a> records every venue's full order book. Every 10 seconds, each book is walked to see what buying and what selling the order would cost, counting only orders within 2% of the best price. The band is the same for every venue. The cost shown is the average of buying and selling. A size counts as fillable when it fits inside the band at least half of the time.</p>
-  <h3>Depth</h3>
-  <p>Depth within 2% is how many dollars of orders sit inside that band, on average over the hour. Buy orders are room to sell into, sell orders are room to buy from. It is the usual yardstick for how much a market can absorb.</p>
-  <h3>Reading the chart</h3>
-  <p>Each line is a venue. Small orders are on the left, large ones on the right, and higher means more expensive. A ring marks the largest size a venue could fill within 2%. Purple is a venue on Monad: an order book (Kuru, Crystal) or a Uniswap pool. Grey is an exchange outside Monad. A Uniswap pool's fee is part of its price, so it is always counted. Network fees on Monad are not.</p>
-  <h3>Spot and futures</h3>
-  <p>Spot is buying or selling the token itself. Futures here are perpetual contracts that follow MON's price. Only the cost of getting in or out is measured: funding payments on futures are not counted.</p>
-  <h3>Known gaps</h3>
-  <p>This is a proof of concept recording on one laptop, so hours go missing when it sleeps. Kuru's book is partial for now, which makes it look more expensive than it is.</p>
+<div class="how" id="how" popover aria-labelledby="howT">
+  <header><h2 id="howT">How it works</h2><button type="button" class="latest" popovertarget="how" popovertargetaction="hide">Close</button></header>
+  <div class="slides" id="howSlides" tabindex="0" role="group" aria-label="How it works, seven cards. Scroll sideways or use the arrow keys.">
+    <section class="slide"><h3>What the cost is</h3>
+      <p>To buy or sell MON straight away you pay a little worse than the middle price. That difference is the cost shown here.</p>
+      <p>It is given in dollars and in basis points (bps): 1 bp is 0.01% of the order. Bigger orders reach deeper into the order book, so they cost more.</p>
+      <p class="now" id="howNow"></p></section>
+    <section class="slide"><h3>How it is measured</h3>
+      <p><a href="https://github.com/monad-xyz/monte">monte</a> records every venue's full order book. Every 10 seconds, each book is walked to see what buying and what selling the order would cost.</p>
+      <p>Only orders within 2% of the best price count, the same band for every venue. The cost shown is the average of buying and selling. A size counts as fillable when it fits inside the band at least half of the time.</p></section>
+    <section class="slide"><h3>Fees</h3>
+      <p>Exchange fees are left out until you switch on "With fees". That adds each venue's taker fee for a new account with no discounts, as monte lists them.</p>
+      <p>Bigger accounts pay less, so treat it as the top of the range. A Uniswap pool's fee is part of its price, so it is always counted. Network fees on Monad are not.</p></section>
+    <section class="slide"><h3>Depth</h3>
+      <p>Depth within 2% is how many dollars of orders sit inside that band, on average over the hour.</p>
+      <p>Buy orders are room to sell into, sell orders are room to buy from. It is the usual yardstick for how much a market can absorb.</p></section>
+    <section class="slide"><h3>Reading the chart</h3>
+      <p>Each line is a venue. Small orders are on the left, large ones on the right, and higher means more expensive. A ring marks the largest size a venue could fill within 2%.</p>
+      <p>Purple is a venue on Monad: an order book (Kuru, Crystal) or a Uniswap pool. Grey is an exchange outside Monad.</p></section>
+    <section class="slide"><h3>Spot and futures</h3>
+      <p>Spot is buying or selling the token itself. Futures here are perpetual contracts that follow MON's price.</p>
+      <p>Only the cost of getting in or out is measured: funding payments on futures are not counted.</p></section>
+    <section class="slide"><h3>Known gaps</h3>
+      <p>This is a proof of concept recording on one laptop, so hours go missing when it sleeps.</p>
+      <p>Kuru's book is partial for now, which makes it look more expensive than it is.</p></section>
+  </div>
+  <footer class="pg" id="howPg"><div class="dots"></div><span class="at" aria-hidden="true"></span><div class="go"><button type="button" class="btn q" data-go="-1">Back</button><button type="button" class="btn" data-go="1">Next</button></div></footer>
 </div>
 
 <script>
@@ -753,6 +789,26 @@ cv.addEventListener('click', (e) => { const h = probe(e); if (!h) return; if (vi
 });
 
 // the address keeps the view, so a link shows the same thing
+// ---- carousels ----
+// dots(footer, count, noun, pick) fills the dots and returns a function that marks one as current
+function dots(pg, n, noun, pick) { const box = pg.querySelector('.dots');
+  box.innerHTML = Array.from({ length: n }, (_, i) => `<button type="button" data-i="${i}" aria-label="${noun} ${i + 1} of ${n}"><i></i></button>`).join('');
+  box.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) pick(+b.dataset.i); });
+  return (at) => [...box.children].forEach((d, k) => d.setAttribute('aria-current', String(k === at))); }
+// "How it works": the cards sit side by side in a strip that scrolls sideways and snaps; the dots, Back, Next and the arrow keys do the same
+{ const strip = $('howSlides'), pg = $('howPg'), cards = [...strip.children], n = cards.length, [back, next] = pg.querySelectorAll('[data-go]'); let at = -1;
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const go = (i, jump) => strip.scrollTo({ left: strip.clientWidth * Math.max(0, Math.min(n - 1, i)), behavior: jump || calm() ? 'instant' : 'smooth' });
+  const mark = dots(pg, n, 'Card', go);
+  const set = (i) => { if (i === at) return; at = i; mark(i); pg.querySelector('.at').textContent = `${i + 1} of ${n}`; back.style.visibility = i ? '' : 'hidden'; next.textContent = i === n - 1 ? 'Got it' : 'Next';
+    cards.forEach((c, k) => { c.inert = k !== i; }); if ($('how').matches(':popover-open')) $('live').textContent = `${i + 1} of ${n}. ${cards[i].querySelector('h3').textContent}`; };
+  strip.addEventListener('scroll', () => set(Math.max(0, Math.min(n - 1, Math.round(strip.scrollLeft / Math.max(1, strip.clientWidth))))), { passive: true });
+  strip.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(at + d); } });
+  back.addEventListener('click', () => go(at - 1));
+  next.addEventListener('click', () => (at === n - 1 ? $('how').hidePopover() : go(at + 1)));
+  $('how').addEventListener('toggle', (e) => { if (e.newState === 'open') { go(0, true); set(0); } });
+  set(0); }
+
 // ---- walkthrough: one stop per part of the page, saying what it is. driver.js, fetched on first use ----
 let lib = null, tour = null;
 const loadTour = () => lib || (lib = new Promise((ok, no) => {
@@ -763,42 +819,43 @@ const stop = (element, title, description, more = {}) => ({ element, ...more, po
 const beside = () => (innerWidth > 1100 ? { popover: { side: 'left', align: 'start', popoverClass: 'tour slim' } } : {});
 function boardStops(back) {
   const s = size$(SIZES[sel]), list = ranked(sel), cheap = list[0], m = list.find((v) => v.monad);
-  const open = (v, side) => ({ onHighlightStarted: () => { if (view !== v) setView(v); }, ...(side ? beside() : {}) });
+  const open = (v) => ({ onHighlightStarted: () => { if (view !== v) setView(v); }, ...beside() });
   return [
-    !$('mkt').hidden && stop('#mkt', 'Spot or futures', 'Spot is buying or selling the real token. Futures are contracts that follow its price, so you never hold the token. The whole page switches with this.'),
-    stop('#chip', 'The hour you are looking at', 'Every number on the page was measured during this one hour. A new hour is added every hour, a couple of minutes after it ends.'),
-    stop('#main .hero', 'The headline number', (m
-      ? `What you lose by trading ${s} of MON right away on Monad. Right now that is ${money(cost(m, sel))} on ${esc(m.name)}.`
-      : `What you lose by trading ${s} of MON right away on the cheapest exchange.${cheap ? ` Right now that is ${money(cost(cheap, sel))} on ${esc(cheap.name)}.` : ''}`) +
-      '<span>You lose it because buying straight away means paying a little above the going price, and selling means getting a little below it.</span><span>The bar underneath sets it against another exchange.</span>'),
-    stop('section[aria-labelledby=barsTitle]', 'Cheapest first', `The same ${s} trade on every exchange, cheapest at the top. An exchange is left out when it does not have enough orders to take a trade that big.`),
-    stop('section[aria-labelledby=listTitle]', 'Every exchange we record', 'Purple is an exchange on Monad. Grey is a big outside exchange.<span><b>Spread</b> is the gap between the best price to buy at and the best price to sell at. Smaller is better. It is counted in bps: 100 bps is 1%.</span><span><b>Depth 2%</b> is how much money is waiting to trade close to the current price. More is better.</span><span><b>Traded</b> is how much changed hands in this hour.</span>'),
-    stop('#stats', 'The hour in a few numbers', 'The same trade summed up: the cheapest place, how the others compare, and how many exchanges can take a trade this big at all.<span>On the right: all the money waiting near the price and all the trading this hour, added up over every exchange.</span>'),
-    stop('.sub .tabs', 'Three ways to look at it', 'The big chart can show three things. The next three stops open them one by one.'),
-    stop('#plot', 'Cost by size', 'Each line is one exchange. Going right, the trade gets bigger. Going up, it costs more, counted in bps: 100 bps is 1% of the trade.<span>Lines climb because a big trade uses up the best offers and has to take worse ones. A line that stops at a ring means that exchange cannot take anything bigger.</span><span>The dotted line marks the trade size you picked.</span>', open('curve', true)),
-    stop('#plot', 'Depth', 'How much money is waiting on each exchange, close to the current price.<span>The left bar is buyers waiting, so that is how much you could sell. The right bar is sellers waiting, so that is how much you could buy.</span><span>A long bar means a big trade goes through without pushing the price.</span>', open('depth', true)),
-    stop('#plot', 'Hour by hour', `One row per exchange, one square per hour. The number is what a ${s} trade cost in that hour, and a brighter square cost more.<span>A dark square means the hour was not recorded, or the trade was too big for that exchange.</span><span>Click a square to move the whole page to that hour.</span>`, open('hist', true)),
-    stop('.stage .ctl', 'Change the question', 'Pick another trade size, switch on exchange fees, or go back to an earlier hour. Everything on the page follows.', open(back)),
-    stop('.top nav', 'The other pages', 'Data has every number here as a file to download. Use with AI connects an assistant, so you can ask about these numbers in your own words.<button type="button" class="more" data-how>How it is measured</button>'),
+    !$('mkt').hidden && stop('#mkt', 'Market', '<b>Spot</b> is the token itself. <b>Futures</b> are perpetual contracts that track its price.<span>Every figure on the page follows this switch.</span>'),
+    stop('#chip', 'The hour measured', 'Every figure is an average over this one hour, in UTC.<span>A new hour is published two minutes after it closes.</span>'),
+    stop('#main .hero', 'Execution cost', (m
+      ? `What a ${s} market order gives up against the mid price on Monad: ${money(cost(m, sel))} on ${esc(m.name)} in this hour.`
+      : `What a ${s} market order gives up against the mid price on the cheapest venue${cheap ? `: ${money(cost(cheap, sel))} on ${esc(cheap.name)} in this hour` : ''}.`) +
+      '<span>The <b>mid price</b> is halfway between the best buy and the best sell offer. Trading at once means crossing that gap, and that is the cost. It is the average of buying and selling, before fees.</span><span>The bar underneath sets it against a second venue.</span>'),
+    stop('section[aria-labelledby=barsTitle]', 'Venues ranked by cost', `The same ${s} order on every venue, cheapest first.<span>A venue is left out when its order book cannot fill that size within 2% of the best price.</span>`),
+    stop('section[aria-labelledby=listTitle]', 'Every venue recorded', 'Purple is a venue on Monad. Grey is a centralized exchange.<span><b>Spread</b>: the gap between the best buy and the best sell price, in basis points. 100 bps is 1%. Tighter is better.</span><span><b>Depth 2%</b>: dollars of orders resting within 2% of the best price. Deeper is better.</span><span><b>Traded</b>: volume in this hour.</span>'),
+    stop('#stats', 'The hour at a glance', 'The cheapest and the dearest venue for this order size, the ratio between them, and how many venues can fill it at all.<span>On the right: depth within 2% and volume, summed over every venue.</span>'),
+    stop('#view', 'View 1 of 3: Cost by size', 'The slippage curve. One line per venue: order size runs left to right, cost in basis points runs upward.<span>Lines rise because a larger order walks deeper into the order book. A ring marks the largest size a venue fills within 2%.</span><span>The dotted line is the order size selected below.</span>', open('curve')),
+    stop('#view', 'View 2 of 3: Depth', 'Liquidity resting within 2% of the best price, venue by venue.<span><b>Bids</b>, left of the centre line, are buy orders: what you can sell into. <b>Asks</b>, on the right, are sell orders: what you can buy.</span><span>A longer bar absorbs a larger order with less price impact.</span>', open('depth')),
+    stop('#view', 'View 3 of 3: Hour by hour', `A heatmap: one row per venue, one cell per hour, holding the cost of a ${s} order.<span>Brighter is more expensive. A dark cell was not recorded, or the size could not be filled there.</span><span>Click a cell to load that hour.</span>`, open('hist')),
+    stop('.stage .ctl', 'Order size, fees and hour', 'Change the order size, add each venue\'s taker fee, or step back to an earlier hour.<span>Every panel recalculates.</span>', { onHighlightStarted: () => { if (view !== back) setView(back); } }),
+    stop('#howBtn', 'How it works', 'The method in seven short cards: what the cost is, how it is measured, and what is left out.', { disableActiveInteraction: true }),
+    stop('.top nav', 'Data and AI', '<b>Data</b> has every figure as a CSV or JSON file.<span><b>Use with AI</b> is a connector, so an assistant can answer questions from these numbers.</span>'),
   ].filter(Boolean);
 }
 const dataStops = () => [
-  stop('#pData .hero', 'How complete the recording is', 'Out of all the hours every exchange could have been recorded, this share really was. Hours go missing when the laptop that records them sleeps.'),
-  stop('section[aria-labelledby=dCovT]', 'What is recorded', 'One row per exchange, one block per hour.<span>A coloured block means that hour was recorded. A faint one means only part of it was. A dark one means it was missed.</span><span>Purple rows are exchanges on Monad. <b>Hours</b> counts the recorded ones, and <b>Taker fee</b> is what the exchange charges a new account per trade.</span>', beside()),
-  stop('section[aria-labelledby=dGetT]', 'Download', 'Every number on the scoreboard as a file. CSV opens in Excel or Google Sheets. JSON is the same thing for code. The two addresses are for scripts that fetch it every hour.'),
-  stop('section[aria-labelledby=dColT]', 'What each column means', 'The file has one row per exchange, hour and trade size. This list says what every column in it holds.'),
+  stop('#pData .hero', 'Coverage', 'The share of venue-hours that were actually recorded.<span>Hours go missing when the laptop that records them sleeps.</span>'),
+  stop('section[aria-labelledby=dCovT]', 'What is recorded', 'One row per venue, one block per hour.<span>A coloured block was recorded in full, a faint one in part, a dark one was missed.</span><span>Purple rows are venues on Monad. <b>Hours</b> counts the recorded ones. <b>Taker fee</b> is what the venue charges a new account per trade.</span>', beside()),
+  stop('section[aria-labelledby=dGetT]', 'Download', 'Every figure on the scoreboard as a file. CSV opens in Excel or Google Sheets, JSON is the same data for code.<span>The two addresses are for scripts that fetch it every hour.</span>'),
+  stop('section[aria-labelledby=dColT]', 'Column reference', 'The file has one row per venue, hour and order size. This list defines every column and its unit.'),
 ];
 async function startTour(from = 0) {
   if (!ready || page === 'ai') return;
   try { await loadTour(); } catch { if (page === 'board') $('how').showPopover(); return; }
   const back = view, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  tour = window.driver.js.driver({ steps: page === 'board' ? boardStops(back) : dataStops(), popoverClass: 'tour', showProgress: true, progressText: '{{current}} of {{total}}',
+  tour = window.driver.js.driver({ steps: page === 'board' ? boardStops(back) : dataStops(), popoverClass: 'tour',
     nextBtnText: 'Next', prevBtnText: 'Back', doneBtnText: 'Done', closeBtnLabel: 'Close the tour', overlayColor: '#000', overlayOpacity: .6, stagePadding: 6, stageRadius: 12,
-    animate: !still, smoothScroll: !still, onDestroyed: () => { tour = null; if (page === 'board' && view !== back) setView(back); } });
+    animate: !still, smoothScroll: !still,
+    onPopoverRender: (pop, o) => { pop.wrapper.querySelectorAll('.tour-k').forEach((k) => k.remove()); const k = document.createElement('p'); k.className = 'tour-k'; k.textContent = `${(o.index ?? o.driver.getActiveIndex() ?? 0) + 1} of ${o.config.steps.length}`; pop.title.before(k); },
+    onDestroyed: () => { tour = null; if (page === 'board' && view !== back) setView(back); } });
   tour.drive(Math.max(0, Math.min(from, tour.getConfig().steps.length - 1)));
 }
 $('tour').addEventListener('click', () => startTour());
-document.addEventListener('click', (e) => { if (e.target.closest('[data-how]')) { if (tour) tour.destroy(); $('how').showPopover(); } });
 
 function save() {
   const q = new URLSearchParams(); if (kind === 'perp') q.set('market', 'futures'); if (fees) q.set('fees', '1'); if (SIZES[sel] !== 10000) q.set('size', SIZES[sel]); if (hi !== HOME) q.set('hour', HOURS[hi].slice(0, 13)); if (view !== 'curve') q.set('view', view === 'hist' ? 'hours' : 'depth');
@@ -969,7 +1026,6 @@ const ASK = [
         rows: hs.slice(-8).map((h) => ({ name: hm(h.t), monad: true, w: Math.max(0, h.p) / max, text: `${f(h.p)} bps` })),
         note: `Kuru's cost minus Binance's for a $1,000 order, before fees, over the ${hs.length} hours both were recorded, up to ${hourRange(hs[hs.length - 1].t)} UTC.` + kuruNote(k.caveat) }; } },
 ];
-$('asks').innerHTML = ASK.map((a, i) => `<label><input type="radio" name="ask" value="${i}"${i ? '' : ' checked'}><span>${esc(a.q)}</span></label>`).join('');
 
 // JSON as text, with the numbers brightest
 function pretty(v, ind = '') {
@@ -992,13 +1048,13 @@ function rpc(method, params, name) {
 const ai = { i: 0, seq: 0, open: false };
 function ask() {
   const a = ASK[ai.i], n = ++ai.seq, t0 = performance.now(), box = $('reply'), calls = a.calls.map((c) => ({ name: c.tool, arguments: c.args }));
-  $('req').innerHTML = pretty(calls.length > 1 ? calls : calls[0]); $('copyQ').dataset.copy = a.q;
+  $('req').innerHTML = pretty(calls.length > 1 ? calls : calls[0]); $('copyQ').dataset.copy = a.q; $('askQ').textContent = a.q; $('askN').textContent = `${ai.i + 1} of ${ASK.length}`; askDots(ai.i); box.scrollTop = 0;
   box.dataset.state = 'wait'; $('retry').hidden = true;
   const put = (o, raw) => { if (n !== ai.seq) return; $('lead').textContent = o.lead; $('note').textContent = o.note; $('rows').style.setProperty('--val', o.val || '84px');
     const bar = (w, col) => `<i style="width:${Math.max(0, w || 0) * 100}%;background:${col}${w == null ? ';visibility:hidden' : ''}"></i>`;
     $('rows').innerHTML = (o.rows || []).map((r) => `<div><span>${esc(r.name)}</span>` + (r.w === undefined ? `<em>${esc(r.text)}</em>`
       : `<span${r.w2 !== undefined ? ' class="two"' : ''}>${bar(r.w, r.monad ? C.monad : C.cex)}${r.w2 !== undefined ? bar(r.w2, C.cex) : ''}</span><b>${esc(r.text)}</b>`) + '</div>').join('');
-    $('resp').innerHTML = raw; box.dataset.state = 'ok'; $('reply').closest('section').scrollTop = 0; };
+    $('resp').innerHTML = raw; box.dataset.state = 'ok'; };
   Promise.all(a.calls.map((c) => rpc('tools/call', { name: c.tool, arguments: c.args }, c.tool))).then((rs) => {
     const txt = rs.map((r) => (r.content && r.content[0] && r.content[0].text) || ''), ds = txt.map((t) => { try { return JSON.parse(t); } catch (e) { return null; } }), bad = rs.findIndex((r, k) => r.isError || !ds[k]);
     if (bad >= 0) return put({ lead: txt[bad] || 'The connector had no answer for this.', note: '', rows: [] }, esc(txt[bad]));
@@ -1008,7 +1064,10 @@ function ask() {
   }).catch(() => { put({ lead: 'The connector did not answer.', note: 'Check your connection, then try again.', rows: [] }, ''); if (n === ai.seq) $('retry').hidden = false; });
 }
 function openCon() { if (!ai.open) { ai.open = true; ask(); } }
-$('asks').addEventListener('change', (e) => { ai.i = +e.target.value; ask(); });
+// the questions turn like a carousel: Back and Next wrap around, a dot jumps straight to one
+const askDots = dots($('askPg'), ASK.length, 'Question', (i) => turn(i));
+function turn(i) { ai.i = (i + ASK.length) % ASK.length; ask(); const box = $('reply').closest('section'); if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start' }); }
+$('askPg').querySelector('.go').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) turn(ai.i + +b.dataset.go); });
 $('retry').addEventListener('click', ask);
 
 show();
