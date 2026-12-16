@@ -36,6 +36,13 @@ rec bybit-spot   bybit_recorder   BYBIT_CATEGORY=spot
 rec okx-spot     okx_recorder     OKX_CATEGORY=spot
 rec kuru2        kuru2_recorder   ALLOW_EMPTY_BOOK_START=true BATCH_BLOCKS=100
 rec crystal      crystal_recorder FOLLOW=true BATCH_BLOCKS=100
+# MON futures (perpetuals), where a large share of MON trading happens
+rec binance-perp binance_recorder BINANCE_CATEGORY=perp
+rec bybit-perp   bybit_recorder   BYBIT_CATEGORY=linear
+rec okx-perp     okx_recorder     OKX_CATEGORY=perp
+# Hyperliquid is left out here: this network cannot look up api.hyperliquid.xyz. On a server, add:
+#   rec hyperliquid  hyperliquid_recorder
+rec lighter      lighter_recorder
 
 launch live-viewer env LIVE_VIEWER_BIND=127.0.0.1:8787 \
   LIVE_VIEWER_DEFAULT_QUERY="strategies=collapsed&markets=KURU2.MONUSDC,CRYSTAL.MONUSDC,COINBASE.MONUSD,KRAKEN.MONUSD,BINANCE.MONUSDT,BYBIT.MONUSDT,OKX.MONUSDT" \
