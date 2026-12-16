@@ -9,6 +9,7 @@ set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MONTE="$ROOT/monte"; OUT="$ROOT/out"; CLOSED="$OUT/closed"
 INSTRUMENTS="COINBASE.MONUSD KRAKEN.MONUSD BINANCE.MONUSDT BYBIT.MONUSDT OKX.MONUSDT KURU2.MONUSDC CRYSTAL.MONUSDC"
+INSTRUMENTS="$INSTRUMENTS BINANCE.MONUSDTP BYBIT.MONUSDTP OKX.MONUSDTP LIGHTER.MONUSDCP"   # futures
 mkdir -p "$OUT"
 
 # the database address stays in web/.env.local (never printed, never committed)

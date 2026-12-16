@@ -102,6 +102,8 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 .seg label:hover span{color:var(--text)}
 .seg input:checked+span{background:var(--cyan);color:var(--ink);font-weight:650}
 .seg input:focus-visible+span{outline:2px solid var(--cyan);outline-offset:2px}
+/* spot or futures: quieter than the view tabs and the order size */
+.mkt input:checked+span{background:#3D3A57;color:var(--text)}
 .step,.latest{height:28px;border:0;border-radius:6px;background:var(--raised);color:var(--text);font-size:12.5px;font-weight:550}
 .step{width:28px;display:grid;place-items:center;padding:0}
 .latest{padding:0 10px}
@@ -187,6 +189,10 @@ input[type=range]:disabled{opacity:.4;cursor:default}
   <div class="sub">
     <span class="title">MON</span>
     <span class="price" id="price"></span>
+    <div class="seg mkt" id="mkt" role="radiogroup" aria-label="Market" hidden>
+      <label><input type="radio" name="mkt" value="spot" checked><span>Spot</span></label>
+      <label><input type="radio" name="mkt" value="perp"><span>Futures</span></label>
+    </div>
     <span class="chip" id="chip">Spot</span>
     <button type="button" class="chip help" popovertarget="how">How to read this</button>
     <span class="grow"></span>
@@ -250,16 +256,21 @@ input[type=range]:disabled{opacity:.4;cursor:default}
   <h3>Depth</h3>
   <p>Depth within 2% is how many dollars of orders sit inside that band, on average over the hour. Buy orders are room to sell into, sell orders are room to buy from. It is the usual yardstick for how much a market can absorb.</p>
   <h3>Reading the chart</h3>
-  <p>Each line is a venue. Small orders are on the left, large ones on the right, and higher means more expensive. A ring marks the largest size a venue could fill within 2%. Purple is a Monad order book, grey is a centralized exchange.</p>
+  <p>Each line is a venue. Small orders are on the left, large ones on the right, and higher means more expensive. A ring marks the largest size a venue could fill within 2%. Purple is a Monad order book, grey is an exchange outside Monad.</p>
+  <h3>Spot and futures</h3>
+  <p>Spot is buying or selling the token itself. Futures here are perpetual contracts that follow MON's price. Only the cost of getting in or out is measured: funding payments on futures are not counted.</p>
   <h3>Known gaps</h3>
   <p>This is a proof of concept recording on one laptop, so hours go missing when it sleeps. Kuru's book is partial for now, which makes it look more expensive than it is.</p>
 </div>
 
 <script>
 const VENUES = {
-  KURU2: { name: 'Kuru', monad: true, note: 'Kuru is partial: orders placed before recording began are missing until they change, so its cost reads higher than it really is.' },
-  CRYSTAL: { name: 'Crystal', monad: true },
-  COINBASE: { name: 'Coinbase' }, KRAKEN: { name: 'Kraken' }, BINANCE: { name: 'Binance' }, BYBIT: { name: 'Bybit' }, OKX: { name: 'OKX' },
+  'KURU2.MONUSDC': { name: 'Kuru', monad: true, note: 'Kuru is partial: orders placed before recording began are missing until they change, so its cost reads higher than it really is.' },
+  'CRYSTAL.MONUSDC': { name: 'Crystal', monad: true },
+  'COINBASE.MONUSD': { name: 'Coinbase' }, 'KRAKEN.MONUSD': { name: 'Kraken' }, 'BINANCE.MONUSDT': { name: 'Binance' }, 'BYBIT.MONUSDT': { name: 'Bybit' }, 'OKX.MONUSDT': { name: 'OKX' },
+  // futures (perpetual contracts): instrument names end in P
+  'BINANCE.MONUSDTP': { name: 'Binance', perp: true }, 'BYBIT.MONUSDTP': { name: 'Bybit', perp: true }, 'OKX.MONUSDTP': { name: 'OKX', perp: true },
+  'LIGHTER.MONUSDCP': { name: 'Lighter', perp: true }, 'HYPERLIQUID.MONUSDCP': { name: 'Hyperliquid', perp: true, miss: 'Hyperliquid is not recorded yet.' },
 };
 const C = { monad: '#836EF9', hi: '#A99BFF', cyan: '#85E6FF', amber: '#FFAE45', cex: '#8A8799', text: '#FBFAF9', t2: '#BBB8C9', t3: '#8F8CA3', line: '#2B293D', soft: '#1B1A29', panel: '#131220', ink: '#0A0912' };
 const FONT = "-apple-system,BlinkMacSystemFont,Inter,'Segoe UI',sans-serif";
@@ -277,7 +288,7 @@ const hm = (t) => new Date(t).toLocaleString('en-GB', { hour: '2-digit', minute:
 const hourRange = (t) => `${day(t)}, ${hm(t)}–${hm(Date.parse(t) + 36e5)}`;
 const color = (v) => (v.monad ? C.monad : C.cex);
 
-let SIZES = [], ALL = [], HOURS = [], sel = 2, hi = 0, view = 'curve', hitSize = [], hitHour = null, hitDepth = null, geo = null;
+let SIZES = [], ALL = [], HOURS = [], kind = 'spot', EVERY = [], HOURS_OF = { spot: [], perp: [] }, sel = 2, hi = 0, view = 'curve', hitSize = [], hitHour = null, hitDepth = null, geo = null;
 let hot = null, hov = null; // venue and size the pointer is on
 const at = (v) => v.byHour[HOURS[hi]];
 const FILL = 0.5; // a size counts as fillable when it fits within 2% of the best price at least half the time
@@ -292,6 +303,10 @@ const why = (h, i) => { if (!h) return 'Not recorded'; const z = xs(h, i); if (!
 const depth = (h) => (h && h.x && h.x.bid != null ? h.x.bid + h.x.ask : null);
 const cost = (v, i) => { const b = bp(at(v), i); return b == null ? null : SIZES[i] * b / 10000; };
 const here = () => ALL.filter((v) => at(v));
+// spot or futures: the venues and hours of one kind. Keeps the hour when the other kind has it too.
+function setKind(k, t) { kind = HOURS_OF[k].length ? k : HOURS_OF.spot.length ? 'spot' : 'perp';
+  ALL = EVERY.filter((v) => !!v.perp === (kind === 'perp')); HOURS = HOURS_OF[kind]; hi = t && HOURS.includes(t) ? HOURS.indexOf(t) : HOURS.length - 1;
+  $('mkt').hidden = !(HOURS_OF.spot.length && HOURS_OF.perp.length); document.querySelectorAll('#mkt input').forEach((el) => { el.checked = el.value === kind; }); }
 const ranked = (i) => here().filter((v) => cost(v, i) != null).sort((a, b) => cost(a, i) - cost(b, i));
 
 // ---- canvas that follows its box ----
@@ -337,7 +352,7 @@ function paintCurve() {
 }
 
 function paintHist() {
-  const L = W < 520 ? 70 : 92, R = 18, T = 30, B = 30, vs = ALL.slice().sort((a, b) => (b.monad ? 1 : 0) - (a.monad ? 1 : 0)), n = HOURS.length;
+  const L = W < 520 ? 82 : 92, R = 18, T = 30, B = 30, vs = ALL.slice().sort((a, b) => (b.monad ? 1 : 0) - (a.monad ? 1 : 0)), n = HOURS.length;
   const pw = W - L - R, rowH = Math.min(72, (H - T - B) / Math.max(1, vs.length)), cw = Math.min(64, pw / n), gap = cw > 6 ? 2 : 0;
   text(`Cost of a ${size$(SIZES[sel])} order each hour. Brighter costs more, dark means not recorded or not fillable.`.slice(0, W < 520 ? 34 : 200), L, 9, C.t3);
   const vals = vs.flatMap((v) => HOURS.map((t) => bp(v.byHour[t], sel))).filter((x) => x != null), top = Math.max(1, ...vals), low = Math.max(.01, Math.min(top, ...vals)), span = Math.log(top / low) || 1;
@@ -379,7 +394,7 @@ function draw() {
   const s = SIZES[sel], list = ranked(sel), monad = list.filter((v) => v.monad), rest = list.filter((v) => !v.monad);
   const main = monad[0] || list[0], other = monad[0] ? rest[0] : list.length > 1 ? list[list.length - 1] : null, vs = here();
   // hero
-  $('heroTitle').textContent = !main ? `No venue can fill ${size$(s)}` : monad[0] ? `Cost to trade ${size$(s)} on Monad` : `Cheapest ${size$(s)} trade of MON`;
+  $('heroTitle').textContent = !main ? `No venue can fill ${size$(s)}` : monad[0] ? `Cost to trade ${size$(s)} on Monad` : kind === 'perp' ? `Cheapest ${size$(s)} MON futures trade` : `Cheapest ${size$(s)} trade of MON`;
   const figText = main ? whole(cost(main, sel)) : 'None';
   $('fig').textContent = figText; $('fig').style.fontSize = ({ 2: 128, 3: 128, 4: 104, 5: 86, 6: 72 }[figText.length] || 62) + 'px';
   if (main && other) { const lo = monad[0] ? other : main, hiV = monad[0] ? main : other, a = cost(lo, sel), b = cost(hiV, sel);
@@ -393,10 +408,11 @@ function draw() {
   $('listTitle').textContent = `${ALL.length} venues`;
   $('list').innerHTML = ALL.map((v) => { const h = at(v);
     return `<div class="row" data-v="${esc(v.name)}"><span><i class="dot" style="background:${color(v)}"></i>${esc(v.name)}${v.note ? '<b class="tag">Partial</b>' : ''}</span>` +
-      (h ? `<span>${h.gap == null ? 'None' : bps(h.gap).replace(' bps', '')}</span><span${h.x && h.x.bid != null ? ` title="Room to sell ${big$(h.x.bid)}, room to buy ${big$(h.x.ask)}"` : ''}>${depth(h) == null ? 'n/a' : big$(depth(h)) + (h.x.more ? '+' : '')}</span><span>${big$(h.notional || 0)}</span>`
+      (h ? `<span>${h.gap == null ? 'None' : h.gap >= 1000 ? Math.round(h.gap / 100) + '%' : bps(h.gap).replace(' bps', '')}</span><span${h.x && h.x.bid != null ? ` title="Room to sell ${big$(h.x.bid)}, room to buy ${big$(h.x.ask)}"` : ''}>${depth(h) == null ? 'n/a' : big$(depth(h)) + (h.x.more ? '+' : '')}</span><span>${big$(h.notional || 0)}</span>`
         : `<span style="grid-column:2/5;color:var(--text-3)">Not recorded</span>`) + `</div>`; }).join('');
-  $('fine').innerHTML = ALL.filter((v) => v.note).map((v) => esc(v.note))
-    .concat(ALL.some((v) => v.monad && at(v)) ? [] : ['Kuru and Crystal have no finished hour here yet.']).map((n) => `<p>${n}</p>`).join('');
+  $('fine').innerHTML = ALL.filter((v) => v.note || (v.miss && !at(v))).map((v) => esc(v.note || v.miss))
+    .concat(vs.filter((v) => at(v).gap > 1000).map((v) => `${esc(v.name)} had no orders near the market price in this hour.`))
+    .concat(kind === 'perp' ? ['Funding payments are not counted, only the cost of getting in or out.'] : ALL.some((v) => v.monad && at(v)) ? [] : ['Kuru and Crystal have no finished hour here yet.']).map((n) => `<p>${n}</p>`).join('');
   // stats
   const stat = (label, value, col, small) => `<div class="stat${small ? ' s' : ''}${small === 2 ? ' opt' : ''}"><p>${esc(label)}</p><p style="color:${col || C.text}">${esc(value)}</p></div>`;
   const cheap = list[0], m = monad[0], ref = rest[0], deep = vs.map((v) => depth(at(v))).filter((x) => x != null), cov = Math.min(1, ...vs.map((v) => (at(v).x ? at(v).x.book : 1)));
@@ -419,8 +435,8 @@ function draw() {
   $('rHour').max = HOURS.length - 1; $('rHour').value = hi; $('oHour').textContent = hourRange(HOURS[hi]) + ' UTC';
   ['rHour', 'prev', 'next'].forEach((id) => { $(id).hidden = !many; }); $('hourNote').hidden = many;
   $('prev').disabled = hi === 0; $('next').disabled = latest; $('latest').hidden = latest;
-  $('chip').textContent = `Spot, ${hourRange(HOURS[hi])} UTC${latest ? ', latest' : ''}`;
-  const px = vs.map((v) => at(v).price).find((x) => x > 0);
+  $('chip').textContent = `${$('mkt').hidden ? 'Spot, ' : ''}${hourRange(HOURS[hi])} UTC${latest ? ', latest' : ''}`;
+  const pxs = vs.map((v) => at(v).price).filter((x) => x > 0).sort((a, b) => a - b), px = pxs[pxs.length >> 1]; // the middle venue: one empty book cannot skew it
   $('price').textContent = px ? '$' + Number(px.toPrecision(3)) : ''; $('price').title = 'MON price at the start of this hour';
   $('howNow').textContent = cheap
     ? `In the hour shown, a ${size$(s)} order costs ${money(cost(cheap, sel))} on ${cheap.name}, the cheapest of the ${list.length} venues that can fill it.` + (m && m !== cheap ? ` On Monad it costs ${money(cost(m, sel))} on ${m.name}.` : '')
@@ -430,9 +446,10 @@ function draw() {
     ? `Cost of one order in basis points, for each venue, from ${size$(SIZES[0])} to ${size$(SIZES[SIZES.length - 1])}. ` + (cheap ? `At ${size$(s)}, ${cheap.name} is cheapest at ${bps(bp(at(cheap), sel))}.` : '')
     : view === 'hist' ? `Cost of a ${size$(s)} order on each venue for each of ${HOURS.length} recorded hours.`
     : 'Dollars of buy orders and of sell orders within 2% of the best price, for each venue. ' + vs.filter((v) => depth(at(v)) != null).map((v) => `${v.name}: ${big$(at(v).x.bid)} to sell into, ${big$(at(v).x.ask)} to buy.`).join(' '));
-  $('srTable').innerHTML = `<caption>Cost of one order in dollars, ${esc(hourRange(HOURS[hi]))} UTC</caption><thead><tr><th scope="col">Venue</th>${SIZES.map((x) => `<th scope="col">${size$(x)}</th>`).join('')}</tr></thead><tbody>` +
+  $('srTable').innerHTML = `<caption>Cost of one ${kind === 'perp' ? 'futures' : 'spot'} order in dollars, ${esc(hourRange(HOURS[hi]))} UTC</caption><thead><tr><th scope="col">Venue</th>${SIZES.map((x) => `<th scope="col">${size$(x)}</th>`).join('')}</tr></thead><tbody>` +
     vs.map((v) => `<tr><th scope="row">${esc(v.name)}</th>${SIZES.map((x, i) => `<td>${cost(v, i) == null ? 'Not fillable within 2%' : money(cost(v, i))}</td>`).join('')}</tr>`).join('') + '</tbody>';
-  $('status').innerHTML = `<span><i class="dot" style="background:${C.monad}"></i>Monad order book</span><span><i class="dot" style="background:${C.cex}"></i>Centralized exchange</span>` +
+  $('status').innerHTML = (kind === 'perp' ? `<span><i class="dot" style="background:${C.cex}"></i>Futures exchange</span>`
+    : `<span><i class="dot" style="background:${C.monad}"></i>Monad order book</span><span><i class="dot" style="background:${C.cex}"></i>Centralized exchange</span>`) +
     `<span><i></i>${vs.length} of ${ALL.length} venues recorded${cov < .95 ? ` for ${share(cov)} of this hour` : ' this hour'}</span>` +
     '<span class="grow"></span><span>Cost is the average of buying and selling within 2% of the best price, before fees. Recorded with monte on one laptop.</span>';
   paint();
@@ -444,6 +461,7 @@ $('tab-curve').addEventListener('click', () => setView('curve'));
 $('tab-hist').addEventListener('click', () => setView('hist'));
 $('tab-depth').addEventListener('click', () => setView('depth'));
 $('seg').addEventListener('change', (e) => { sel = +e.target.value; draw(); });
+$('mkt').addEventListener('change', (e) => { setKind(e.target.value, hi === HOURS.length - 1 ? null : HOURS[hi]); hot = hov = null; $('tip').hidden = true; draw(); });
 $('rHour').addEventListener('input', (e) => setHour(+e.target.value));
 $('prev').addEventListener('click', () => setHour(hi - 1));
 $('next').addEventListener('click', () => setHour(hi + 1));
@@ -501,7 +519,7 @@ cv.addEventListener('click', (e) => { const h = probe(e); if (!h) return; if (vi
 
 // the address keeps the view, so a link shows the same thing
 function save() {
-  const q = new URLSearchParams(); if (SIZES[sel] !== 10000) q.set('size', SIZES[sel]); if (hi !== HOURS.length - 1) q.set('hour', HOURS[hi].slice(0, 13)); if (view !== 'curve') q.set('view', view === 'hist' ? 'hours' : 'depth');
+  const q = new URLSearchParams(); if (kind === 'perp') q.set('market', 'futures'); if (SIZES[sel] !== 10000) q.set('size', SIZES[sel]); if (hi !== HOURS.length - 1) q.set('hour', HOURS[hi].slice(0, 13)); if (view !== 'curve') q.set('view', view === 'hist' ? 'hours' : 'depth');
   const h = q.toString(); if (h !== location.hash.slice(1)) history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
 }
 const say = (t, reload) => { $('main').hidden = true; $('msg').hidden = false; $('msgText').textContent = t; $('reload').hidden = !reload; };
@@ -511,17 +529,19 @@ function load(first) {
     if (d.error) throw new Error(d.error);
     const keepSize = first ? null : SIZES[sel], keepHour = first || hi === HOURS.length - 1 ? null : HOURS[hi];
     SIZES = d.sizes;
-    const data = Object.fromEntries(d.markets.map((m) => [m.instrument.split('.')[0], m]));
+    const data = Object.fromEntries(d.markets.map((m) => [m.instrument, m]));
     const hours = (m) => (m ? Object.fromEntries(m.hours.map((h) => [h.t, h])) : {});
     // every venue the recorder follows is listed, with or without numbers yet
-    ALL = Object.entries(VENUES).map(([k, meta]) => ({ ...meta, byHour: hours(data[k]) }))
-      .concat(d.markets.filter((m) => !VENUES[m.instrument.split('.')[0]]).map((m) => ({ name: m.instrument, byHour: hours(m) })))
+    EVERY = Object.entries(VENUES).map(([k, meta]) => ({ ...meta, byHour: hours(data[k]) }))
+      .concat(d.markets.filter((m) => !VENUES[m.instrument]).map((m) => ({ name: m.instrument, perp: m.instrument.endsWith('P'), byHour: hours(m) })))
       .sort((a, b) => (b.monad ? 1 : 0) - (a.monad ? 1 : 0) || a.name.localeCompare(b.name));
-    HOURS = [...new Set(d.markets.flatMap((m) => m.hours.map((h) => h.t)))].sort();
-    if (!HOURS.length) { if (first) say('No full hour has been recorded yet. The first numbers appear a couple of minutes after the recorder has run through one complete hour.', false); return; }
+    const hoursOf = (perp) => [...new Set(EVERY.filter((v) => !!v.perp === perp).flatMap((v) => Object.keys(v.byHour)))].sort();
+    HOURS_OF = { spot: hoursOf(false), perp: hoursOf(true) };
+    if (!HOURS_OF.spot.length && !HOURS_OF.perp.length) { if (first) say('No full hour has been recorded yet. The first numbers appear a couple of minutes after the recorder has run through one complete hour.', false); return; }
     const q = new URLSearchParams(first ? location.hash.slice(1) : '');
-    const wantSize = keepSize ?? (+q.get('size') || 10000), wantHour = keepHour ?? (q.get('hour') ? HOURS.find((t) => t.startsWith(q.get('hour'))) : null);
-    sel = Math.max(0, SIZES.indexOf(wantSize)); hi = wantHour && HOURS.includes(wantHour) ? HOURS.indexOf(wantHour) : HOURS.length - 1;
+    const wantKind = first ? (q.get('market') === 'futures' ? 'perp' : 'spot') : kind;
+    const wantSize = keepSize ?? (+q.get('size') || 10000), wantHour = keepHour ?? (q.get('hour') ? HOURS_OF[wantKind].find((t) => t.startsWith(q.get('hour'))) : null);
+    sel = Math.max(0, SIZES.indexOf(wantSize)); setKind(wantKind, wantHour);
     if (first && q.get('view')) view = { hours: 'hist', depth: 'depth' }[q.get('view')] || 'curve';
     if ($('seg').children.length !== SIZES.length) $('seg').innerHTML = SIZES.map((x, i) => `<label><input type="radio" name="size" value="${i}" aria-label="${size$(x)}"><span aria-hidden="true">${sizeK(x)}</span></label>`).join('');
     $('msg').hidden = true; $('main').hidden = false; setView(view); fit();

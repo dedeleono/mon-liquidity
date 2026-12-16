@@ -11,7 +11,7 @@ A dark, dense desk tool that fills the screen like an app, not a web page that s
 Desktop (1000px and wider), full window height, no page scroll:
 
 1. Top bar, 52px: mark and name, site links as pills, a "Proof of concept" tag.
-2. Second bar, 52px, a rounded panel: "MON" with its price, the hour shown, a "How to read this" button, the three view tabs in the middle, the purple feedback button on the right.
+2. Second bar, 52px, a rounded panel: "MON" with its price, a Spot or Futures switch (shown once futures hours exist), the hour shown, a "How to read this" button, the three view tabs in the middle, the purple feedback button on the right.
 3. Main grid, 8px gaps: a 300px left rail and one big panel.
    - Rail: purple headline card, "Cheapest first" bars, venue list (scrolls inside itself, notes included).
    - Big panel: a row of large figures, the chart filling the rest, a 54px control strip with the order sizes and the hour.
@@ -51,6 +51,7 @@ System sans, 13px base. Sizes: 12, 12.5, 13, 14, 15, 19, 20, 34 px, plus the hea
   - Hour by hour: a grid of venues by hours, brighter means dearer (log scale), dark means not recorded. Click to pick an hour.
   - Pointing at the chart shows a small readout: every venue's cost at that size in dollars and as a share, with the nearest venue's line brought forward and the rest faded. Pointing at a venue in the rail brings its line forward too.
   - A visually hidden table carries the same numbers for screen readers.
+- Spot or Futures: two buttons in a raised strip, the chosen one a lighter grey so it stays quieter than the view tabs (white) and the order size (cyan). Futures lists the perpetual contracts, with a note that funding is not counted.
 - Order size: six buttons in one raised strip, the chosen one filled cyan to match the chosen-size marker on the chart.
 - Hour: earlier and later buttons, a slider (4px track, 16px white thumb), the hour in bold, and a "Latest" button when an older hour is shown. With one hour recorded only the hour and a short note show.
 - "How to read this": a light-dismiss panel in plain words, opening with the current numbers as a worked example. Not a blocking dialog.
