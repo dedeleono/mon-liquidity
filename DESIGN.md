@@ -31,7 +31,7 @@ Below 1000px it becomes a normal scrolling page in this order: headline card, fi
 | `--monad` | `#836EF9` | Monad's purple: the headline card and Monad venues in every chart and list. Dark ink on it for text |
 | (chart text) | `#A99BFF` | Purple text on dark panels: Monad venue names and the Monad figure |
 | `--cex` | `#8A8799` | Centralized exchanges in charts and lists |
-| `--amber` | `#FFAE45` | A cost or a caveat: the extra paid, the dearest venue, the "Partial" tag |
+| `--amber` | `#FFAE45` | A cost or a caveat: the extra paid, the most expensive venue, the "Partial" tag |
 | `--cyan` | `#85E6FF` | Active or good: focus ring, link hover, the chosen-size marker, a saving |
 | `--ink` | `#0A0912` | Text on purple, amber and white fills |
 
@@ -41,14 +41,14 @@ System sans, 13px base. Sizes: 12, 12.5, 13, 14, 15, 19, 20, 34 px, plus the hea
 
 ## Components
 
-- Headline card (purple): title, figure, a ratio bar, two labelled ends (cheapest on the left).
+- Headline card (purple): a title that names the figure as a cost ("Cost to trade $10,000 of MON"), the figure, a ratio bar, and two ends, each a small label ("Cheapest", "Most expensive") over the amount and venue.
 - Bars: one row per venue that can fill the order, cheapest first, 29px rows.
 - Venue list: 27px rows with spread in basis points, depth within 2% and amount traded; "Not recorded" where a venue has no hour; an amber "Partial" tag with the reason underneath.
 - Figures row: 34px values with a small label above; two quieter 20px figures on the right.
 - Chart, drawn on a canvas, two views:
   - Cost by size: one line per venue, order size on a log scale, cost in basis points. An open ring marks the largest size a venue can fill within 2%. Click to pick a size.
   - Depth: one row per venue, buy orders within 2% drawn to the left of a centre line and sell orders to the right, deepest venue first.
-  - Hour by hour: a grid of venues by hours, brighter means dearer (log scale), dark means not recorded. Click to pick an hour.
+  - Hour by hour: a grid of venues by hours, brighter means more expensive (log scale), dark means not recorded. Click to pick an hour.
   - Pointing at the chart shows a small readout: every venue's cost at that size in dollars and as a share, with the nearest venue's line brought forward and the rest faded. Pointing at a venue in the rail brings its line forward too.
   - A visually hidden table carries the same numbers for screen readers.
 - Spot or Futures: two buttons in a raised strip, the chosen one a lighter grey so it stays quieter than the view tabs (white) and the order size (cyan). Futures lists the perpetual contracts, with a note that funding is not counted.

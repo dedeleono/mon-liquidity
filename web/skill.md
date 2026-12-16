@@ -43,7 +43,7 @@ The site for people is https://mon-liquidity.vercel.app.
 - Only orders within 2% of the best price are counted, the same band for every venue. A size is fillable on a venue when it fits inside that band for at least half of the hour. When a size is not fillable, say so. Do not estimate a cost for it.
 - Fees are left out unless `include_fees` is true. Then each venue's taker fee for a new account with no discounts is added, so bigger accounts pay less than shown.
 - Depth is dollars resting inside the band, averaged over the hour. Buy orders are room to sell into, sell orders are room to buy from.
-- Each book is sampled every 10 seconds. `worst_moment_bps` is the dearest sample of the hour.
+- Each book is sampled every 10 seconds. `worst_moment_bps` is the most expensive sample of the hour.
 
 ## How to answer
 

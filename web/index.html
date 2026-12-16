@@ -55,6 +55,8 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .hero .track{height:12px;border-radius:4px;background:rgb(10 9 18 / .24);overflow:hidden}
 .hero .fill{height:12px;background:var(--ink)}
 .hero .ends{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;margin-top:8px}
+.hero .ends small{display:block;font-size:12px;font-weight:500}
+.hero .ends span+span{text-align:right}
 /* ranking bars */
 .bars{padding:8px 16px}
 .bars div{display:grid;grid-template-columns:86px minmax(0,1fr) 62px;gap:10px;align-items:center;height:29px;font-size:12.5px}
@@ -412,7 +414,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
           <input id="rHour" type="range" min="0" max="0" step="1">
           <button type="button" class="step" id="next" aria-label="Later hour"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 3 4 4-4 4"/></svg></button>
           <output id="oHour" for="rHour"></output>
-          <button type="button" class="latest" id="latest" hidden>Latest</button>
+          <button type="button" class="latest" id="latest" hidden>Show latest</button>
           <span class="note" id="hourNote" hidden>First hour so far. A new one arrives every hour.</span>
         </div>
       </div>
@@ -658,16 +660,17 @@ function draw() {
   const s = SIZES[sel], list = ranked(sel), monad = list.filter((v) => v.monad), rest = list.filter((v) => !v.monad);
   const main = monad[0] || list[0], other = monad[0] ? rest[0] : list.length > 1 ? list[list.length - 1] : null, vs = here();
   // hero
-  $('heroTitle').textContent = !main ? `No venue can fill ${size$(s)}` : monad[0] ? `Cost to trade ${size$(s)} on Monad` : kind === 'perp' ? `Cheapest ${size$(s)} MON futures trade` : `Cheapest ${size$(s)} trade of MON`;
+  $('heroTitle').textContent = !main ? `No venue can fill a ${size$(s)} order` : `Cost to trade ${size$(s)} of MON${kind === 'perp' ? ' futures' : ''}${monad[0] ? ' on Monad' : ''}`;
+  const end = (label, text) => `<small>${label}</small>${esc(text)}`;
   const figText = main ? whole(cost(main, sel)) : 'None';
   $('fig').textContent = figText; $('fig').style.fontSize = ({ 2: 128, 3: 128, 4: 104, 5: 86, 6: 72 }[figText.length] || 62) + 'px';
   if (main && other) { const lo = monad[0] ? other : main, hiV = monad[0] ? main : other, a = cost(lo, sel), b = cost(hiV, sel);
-    $('fill').style.width = Math.max(3, Math.min(100, Math.min(a, b) / Math.max(a, b) * 100)) + '%'; $('endL').textContent = `${money(a)} on ${lo.name}`; $('endR').textContent = `${money(b)} on ${hiV.name}`; }
-  else { $('fill').style.width = main ? '100%' : '0%'; $('endL').textContent = main ? main.name : 'Try a smaller order'; $('endR').textContent = ''; }
+    $('fill').style.width = Math.max(3, Math.min(100, Math.min(a, b) / Math.max(a, b) * 100)) + '%'; $('endL').innerHTML = end(monad[0] ? 'Cheapest exchange' : 'Cheapest', `${money(a)} on ${lo.name}`); $('endR').innerHTML = end(monad[0] ? 'On Monad' : 'Most expensive', `${money(b)} on ${hiV.name}`); }
+  else { $('fill').style.width = main ? '100%' : '0%'; $('endL').innerHTML = main ? end('Only venue that can fill it', main.name) : 'Try a smaller order.'; $('endR').textContent = ''; }
   // ranking
   const max = Math.max(...list.map((v) => cost(v, sel)), 0);
   $('bars').innerHTML = list.map((v) => `<div data-v="${esc(v.name)}"><span>${esc(v.name)}</span><span><i style="width:${cost(v, sel) / max * 100}%;background:${color(v)}"></i></span><b>${money(cost(v, sel))}</b></div>`).join('')
-    || `<div style="grid-template-columns:1fr"><span>No venue can fill ${size$(s)} this hour.</span></div>`;
+    || `<div style="grid-template-columns:1fr"><span>No venue can fill a ${size$(s)} order within 2% this hour. Try a smaller order.</span></div>`;
   // venue list
   $('listTitle').textContent = `${ALL.length} venues`;
   $('list').innerHTML = ALL.map((v) => { const h = at(v);
@@ -690,10 +693,10 @@ function draw() {
         stat(diff >= 0 ? 'Extra on Monad' : 'Saved on Monad', (diff >= 0 ? '+' : '-') + money(Math.abs(diff)), diff > 0 ? C.amber : C.cyan) +
         stat(diff >= 0 ? 'Monad vs cheapest' : 'Cheapest exchange vs Monad', diff >= 0 ? times(cost(m, sel), cost(ref, sel)) : times(cost(ref, sel), cost(m, sel)))
       : m ? stat(`On Monad, ${m.name}`, money(cost(m, sel)), C.hi)
-      : list.length > 1 ? stat(`Dearest, ${dear.name}`, money(cost(dear, sel)), C.amber) + stat('Dearest vs cheapest', times(cost(dear, sel), cost(cheap, sel))) : '') +
-    stat('Can fill this size', `${list.length} of ${vs.length}`) +
+      : list.length > 1 ? stat(`Most expensive, ${dear.name}`, money(cost(dear, sel)), C.amber) + stat('Most expensive vs cheapest', times(cost(dear, sel), cost(cheap, sel))) : '') +
+    stat('Venues that can fill it', `${list.length} of ${vs.length}`) +
     '<span class="grow"></span>' +
-    stat('Depth within 2%', deep.length ? big$(deep.reduce((a, b) => a + b, 0)) : 'n/a', null, 2) +
+    stat('Total depth within 2%', deep.length ? big$(deep.reduce((a, b) => a + b, 0)) : 'n/a', null, 2) +
     stat('Traded this hour', big$(vs.reduce((a, v) => a + (at(v).notional || 0), 0)), null, true);
   // controls and status
   const many = HOURS.length > 1, latest = hi === HOME;
@@ -826,7 +829,7 @@ function boardStops(back) {
       '<span>The <b>mid price</b> is halfway between the best buy and the best sell offer. Trading at once means crossing that gap, and that is the cost. It is the average of buying and selling, before fees.</span><span>The bar underneath sets it against a second venue.</span>'),
     stop('section[aria-labelledby=barsTitle]', 'Venues ranked by cost', `The same ${s} order on every venue, cheapest first.<span>A venue is left out when its order book cannot fill that size within 2% of the best price.</span>`),
     stop('section[aria-labelledby=listTitle]', 'Every venue recorded', 'Purple is a venue on Monad. Grey is a centralized exchange.<span><b>Spread</b>: the gap between the best buy and the best sell price, in basis points. 100 bps is 1%. Tighter is better.</span><span><b>Depth 2%</b>: dollars of orders resting within 2% of the best price. Deeper is better.</span><span><b>Traded</b>: volume in this hour.</span>'),
-    stop('#stats', 'The hour at a glance', 'The cheapest and the dearest venue for this order size, the ratio between them, and how many venues can fill it at all.<span>On the right: depth within 2% and volume, summed over every venue.</span>'),
+    stop('#stats', 'The hour at a glance', 'The cheapest and the most expensive venue for this order size, the ratio between them, and how many venues can fill it at all.<span>On the right: depth within 2% and volume, summed over every venue.</span>'),
     stop('#view', 'View 1 of 3: Cost by size', 'The slippage curve. One line per venue: order size runs left to right, cost in basis points runs upward.<span>Lines rise because a larger order walks deeper into the order book. A ring marks the largest size a venue fills within 2%.</span><span>The dotted line is the order size selected below.</span>', open('curve')),
     stop('#view', 'View 2 of 3: Depth', 'Liquidity resting within 2% of the best price, venue by venue.<span><b>Bids</b>, left of the centre line, are buy orders: what you can sell into. <b>Asks</b>, on the right, are sell orders: what you can buy.</span><span>A longer bar absorbs a larger order with less price impact.</span>', open('depth')),
     stop('#view', 'View 3 of 3: Hour by hour', `A heatmap: one row per venue, one cell per hour, holding the cost of a ${s} order.<span>Brighter is more expensive. A dark cell was not recorded, or the size could not be filled there.</span><span>Click a cell to load that hour.</span>`, open('hist')),
