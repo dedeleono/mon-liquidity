@@ -1,10 +1,10 @@
 # Design
 
-The look and the layout follow the owner's own reference canvas, "Truefill Mac app screens" (a Claude Design artifact), mainly its "True fill" board. Only its visual language and screen structure are used: not its name, logo or features.
+The screen structure follows the owner's own reference canvas, "Truefill Mac app screens" (a Claude Design artifact), mainly its "True fill" board. The identity is its own: Monad's purple on purple-tinted dark surfaces, not the reference's yellow, blue and orange on neutral black. The reference's name, logo and features are not used.
 
 ## World
 
-A dark, dense desk tool that fills the screen like an app, not a web page that scrolls. Near-black page, slightly lighter panels with 10px corners and 8px gaps, one loud yellow block carrying the headline figure, very large tight numerals, system font, tabular numbers everywhere.
+A dark, dense desk tool that fills the screen like an app, not a web page that scrolls. Purple-tinted near-black page, slightly lighter panels with 12px corners and 8px gaps, one loud purple block carrying the headline figure, very large tight numerals, system font, tabular numbers everywhere.
 
 ## Layout
 
@@ -19,19 +19,21 @@ Desktop (1000px and wider), full window height, no page scroll:
 
 Below 1000px it becomes a normal scrolling page in this order: headline card, figures and chart, bars, venue list. The chart is 340px tall there.
 
-## Colour (hex, as in the reference)
+## Colour
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--bg` | `#060708` | Page |
-| `--panel` | `#101214` | Panels |
-| `--raised` | `#1B1E21` | Pills, tags, active link |
-| `--line`, `--line-soft` | `#23272B`, `#16191C` | Dividers |
-| `--text`, `--text-2`, `--text-3` | `#F6F7F8`, `#B6BCC3`, `#8B929A` | Text, secondary, muted |
-| `--yellow` | `#FFD02E` | The headline card, the main button, and Monad venues in every chart and list |
-| `--cex` | `#7C848D` | Centralized exchanges in charts and lists |
-| `--orange` | `#FF7145` | A cost or a caveat: the extra paid, the dearest venue, the "Partial" tag, exchange cells in the hour grid |
-| `--blue` | `#3D9FFF` | Active or good: focus ring, link hover, the chosen-size marker, a saving |
+| `--bg` | `#0A0912` | Page |
+| `--panel` | `#131220` | Panels |
+| `--raised` | `#1F1D2E` | Pills, tags, active link |
+| `--line`, `--line-soft` | `#2B293D`, `#1B1A29` | Dividers |
+| `--text`, `--text-2`, `--text-3` | `#FBFAF9`, `#BBB8C9`, `#8F8CA3` | Text, secondary, muted |
+| `--monad` | `#836EF9` | Monad's purple: the headline card, the main button, and Monad venues in every chart and list. Dark ink on it for text |
+| (chart text) | `#A99BFF` | Purple text on dark panels: Monad venue names and the Monad figure |
+| `--cex` | `#8A8799` | Centralized exchanges in charts and lists |
+| `--amber` | `#FFAE45` | A cost or a caveat: the extra paid, the dearest venue, the "Partial" tag |
+| `--cyan` | `#85E6FF` | Active or good: focus ring, link hover, the chosen-size marker, a saving |
+| `--ink` | `#0A0912` | Text on purple, amber and white fills |
 
 ## Type
 
@@ -39,7 +41,7 @@ System sans, 13px base. Sizes: 12, 12.5, 13, 14, 15, 19, 20, 34 px, plus the hea
 
 ## Components
 
-- Headline card: title, figure, a ratio bar, two labelled ends (cheapest on the left).
+- Headline card (purple): title, figure, a ratio bar, two labelled ends (cheapest on the left).
 - Bars: one row per venue that can fill the order, cheapest first, 29px rows.
 - Venue list: 27px rows with spread and amount traded; "Not recorded" where a venue has no hour; an orange "Partial" tag with the reason underneath.
 - Figures row: 34px values with a small label above; two quieter 20px figures on the right.

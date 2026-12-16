@@ -8,16 +8,16 @@
 <meta name="description" content="What it costs to trade MON on each exchange, hour by hour, measured from order books recorded with monte.">
 <style>
 :root{color-scheme:dark;
-  --bg:#060708;--panel:#101214;--raised:#1B1E21;--line:#23272B;--line-soft:#16191C;
-  --text:#F6F7F8;--text-2:#B6BCC3;--text-3:#8B929A;
-  --yellow:#FFD02E;--blue:#3D9FFF;--orange:#FF7145;--ink:#060708;--cex:#7C848D;
+  --bg:#0A0912;--panel:#131220;--raised:#1F1D2E;--line:#2B293D;--line-soft:#1B1A29;
+  --text:#FBFAF9;--text-2:#BBB8C9;--text-3:#8F8CA3;
+  --monad:#836EF9;--cyan:#85E6FF;--amber:#FFAE45;--ink:#0A0912;--cex:#8A8799;
   --font:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif}
 *{box-sizing:border-box}
 html{background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scrollbar-color:var(--line) var(--panel)}
 body{margin:0;background:var(--bg);color:var(--text);font:13px/1.4 var(--font);font-variant-numeric:tabular-nums}
-::selection{background:var(--yellow);color:var(--ink)}
-a{color:var(--text)}a:hover{color:var(--blue)}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+::selection{background:var(--monad);color:var(--ink)}
+a{color:var(--text)}a:hover{color:var(--cyan)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 h1,h2,p{margin:0;font:inherit}
 button{font-family:inherit;cursor:pointer}
 canvas{display:block;width:100%;height:100%;touch-action:manipulation}
@@ -35,26 +35,26 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .grow{flex:1}
 .pill{height:32px;display:flex;align-items:center;padding:0 12px;border-radius:8px;background:var(--raised);color:var(--text-2);white-space:nowrap}
 /* second bar */
-.sub{min-height:52px;flex:none;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:8px 8px 8px 16px;margin:8px 8px 0;border-radius:10px;background:var(--panel)}
+.sub{min-height:52px;flex:none;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:8px 8px 8px 16px;margin:8px 8px 0;border-radius:12px;background:var(--panel)}
 .sub .title{font-size:19px;font-weight:650;letter-spacing:-.02em}
 .chip{display:flex;align-items:center;gap:7px;height:32px;padding:0 11px;border-radius:8px;background:var(--raised);font-weight:550;font-size:12.5px;white-space:nowrap}
 .tabs{display:flex;gap:2px}
 .tabs button{display:flex;align-items:center;gap:7px;height:32px;padding:0 13px;border:0;border-radius:7px;font-size:13px;font-weight:550;background:transparent;color:var(--text)}
 .tabs button[aria-selected=true]{font-weight:650;background:var(--text);color:var(--ink)}
-.cta{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:8px;background:var(--yellow);color:var(--ink);font-weight:650;font-size:13px;text-decoration:none;white-space:nowrap}
-.cta:hover{color:var(--ink);background:#FFDA57}
+.cta{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:8px;background:var(--monad);color:var(--ink);font-weight:650;font-size:13px;text-decoration:none;white-space:nowrap}
+.cta:hover{color:var(--ink);background:#9785FA}
 /* main grid */
 .main{flex:1;min-height:0;display:grid;gap:8px;padding:8px;grid-template-columns:300px minmax(0,1fr)}
 .rail{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px;min-height:0}
-.box{background:var(--panel);border-radius:10px;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.box{background:var(--panel);border-radius:12px;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
 .box>header{height:34px;flex:none;display:flex;align-items:center;gap:16px;padding:0 12px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}
 .box>header h2{font-weight:600}
 .box>header .cols{margin-left:auto;display:grid;grid-template-columns:72px 72px;text-align:right;color:var(--text-3)}
 /* hero */
-.hero{border-radius:10px;background:var(--yellow);color:var(--ink);padding:14px 16px 16px}
+.hero{border-radius:12px;background:var(--monad);color:var(--ink);padding:14px 16px 16px}
 .hero h2{font-size:14px;font-weight:600}
 .hero .fig{line-height:.95;font-weight:700;letter-spacing:-.07em;margin:4px 0 8px -6px;white-space:nowrap}
-.hero .track{height:12px;border-radius:4px;background:rgb(6 7 8 / .18);overflow:hidden}
+.hero .track{height:12px;border-radius:4px;background:rgb(10 9 18 / .24);overflow:hidden}
 .hero .fill{height:12px;background:var(--ink)}
 .hero .ends{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;margin-top:8px}
 /* ranking bars */
@@ -71,12 +71,12 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .list .row span:nth-child(2){color:var(--text-2)}
 .list .row span:last-child{font-weight:650}
 .dot{width:8px;height:8px;border-radius:2px;flex:none}
-.tag{padding:0 5px;border-radius:4px;background:var(--orange);color:var(--ink);font-size:11px;font-weight:650;line-height:16px}
+.tag{padding:0 5px;border-radius:4px;background:var(--amber);color:var(--ink);font-size:11px;font-weight:650;line-height:16px}
 .fine{padding:10px 16px 12px;border-top:1px solid var(--line-soft);color:var(--text-3);font-size:12px;line-height:1.45}
 .fine:empty{display:none}
 .fine p+p{margin-top:4px}
 /* stage */
-.stage{background:var(--panel);border-radius:10px;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.stage{background:var(--panel);border-radius:12px;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 .stats{display:flex;align-items:flex-start;gap:14px 34px;flex-wrap:wrap;padding:14px 18px 12px}
 .stat{white-space:nowrap}
 .stat p:first-child{font-size:12.5px;color:var(--text-2)}
@@ -98,9 +98,9 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 /* status bar */
 .status{min-height:26px;flex:none;display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;padding:4px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--text-3)}
 .status span{display:flex;align-items:center;gap:6px}
-.status i{width:6px;height:6px;border-radius:50%;background:var(--blue);flex:none}
+.status i{width:6px;height:6px;border-radius:50%;background:var(--cyan);flex:none}
 .status .dot{border-radius:2px;width:8px;height:8px}
-.msg{margin:8px;padding:28px 20px;border-radius:10px;background:var(--panel);color:var(--text-2);font-size:14px;flex:1}
+.msg{margin:8px;padding:28px 20px;border-radius:12px;background:var(--panel);color:var(--text-2);font-size:14px;flex:1}
 .msg p{max-width:60ch}
 .msg button{margin-top:14px;height:34px;padding:0 14px;border:0;border-radius:8px;background:var(--text);color:var(--ink);font-weight:650;font-size:13px}
 
@@ -130,7 +130,7 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 <div class="app">
   <header class="top">
     <span class="brand">
-      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="3.6" rx="1" fill="#F6F7F8"/><rect x="3" y="10.2" width="12" height="3.6" rx="1" fill="#FFD02E"/><rect x="3" y="16.4" width="7" height="3.6" rx="1" fill="#F6F7F8"/></svg>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="3.6" rx="1" fill="#FBFAF9"/><rect x="3" y="10.2" width="12" height="3.6" rx="1" fill="#836EF9"/><rect x="3" y="16.4" width="7" height="3.6" rx="1" fill="#FBFAF9"/></svg>
       <h1>MON liquidity</h1>
     </span>
     <nav class="nav" aria-label="Site">
@@ -195,7 +195,7 @@ const VENUES = {
   CRYSTAL: { name: 'Crystal', monad: true },
   COINBASE: { name: 'Coinbase' }, KRAKEN: { name: 'Kraken' }, BINANCE: { name: 'Binance' }, BYBIT: { name: 'Bybit' }, OKX: { name: 'OKX' },
 };
-const C = { yellow: '#FFD02E', blue: '#3D9FFF', orange: '#FF7145', cex: '#7C848D', text: '#F6F7F8', t2: '#B6BCC3', t3: '#8B929A', line: '#23272B', soft: '#16191C', panel: '#101214' };
+const C = { monad: '#836EF9', hi: '#A99BFF', cyan: '#85E6FF', amber: '#FFAE45', cex: '#8A8799', text: '#FBFAF9', t2: '#BBB8C9', t3: '#8F8CA3', line: '#2B293D', soft: '#1B1A29', panel: '#131220', ink: '#0A0912' };
 const FONT = "-apple-system,BlinkMacSystemFont,Inter,'Segoe UI',sans-serif";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -208,7 +208,7 @@ const big$ = (v) => (v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? '$
 const day = (t) => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const hm = (t) => new Date(t).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
 const hourRange = (t) => `${day(t)}, ${hm(t)}–${hm(Date.parse(t) + 36e5)}`;
-const color = (v) => (v.monad ? C.yellow : C.cex);
+const color = (v) => (v.monad ? C.monad : C.cex);
 
 let SIZES = [], ALL = [], HOURS = [], sel = 2, hi = 0, view = 'curve', hitSize = [], hitHour = null;
 const at = (v) => v.byHour[HOURS[hi]];
@@ -239,7 +239,7 @@ function paintCurve() {
   text(W < 520 ? 'Cost, share of order' : 'Cost of one order, as a share of its size', L, 9, C.t3);
   if (pts.some((o) => o.p.includes(null) && o.p.some((x) => x != null))) { const tx = L + pw; text('book runs out', tx, 9, C.t3, 'right'); const w = g.measureText('book runs out').width; g.strokeStyle = C.t3; g.lineWidth = 1.5; g.beginPath(); g.arc(tx - w - 10, 9, 3.5, 0, 7); g.stroke(); }
   // the chosen order size
-  g.strokeStyle = C.blue; g.lineWidth = 1; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(lx(SIZES[sel]) + .5, T); g.lineTo(lx(SIZES[sel]) + .5, T + ph); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = C.cyan; g.lineWidth = 1; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(lx(SIZES[sel]) + .5, T); g.lineTo(lx(SIZES[sel]) + .5, T + ph); g.stroke(); g.setLineDash([]);
   const labels = [];
   pts.sort((a, b) => (a.v.monad ? 1 : 0) - (b.v.monad ? 1 : 0)).forEach(({ v, p }) => {
     const col = color(v), ok = p.map((x, i) => (x == null ? null : [lx(SIZES[i]), ly(x)])).filter(Boolean);
@@ -252,7 +252,7 @@ function paintCurve() {
   });
   // venue names at the line ends, nudged apart
   labels.sort((a, b) => a.y - b.y); for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 14) labels[i].y = labels[i - 1].y + 14;
-  labels.forEach((l) => text(l.v.name, l.x, l.y, l.v.monad ? C.yellow : C.t2, 'left', l.v.monad ? 650 : 500));
+  labels.forEach((l) => text(l.v.name, l.x, l.y, l.v.monad ? C.hi : C.t2, 'left', l.v.monad ? 650 : 500));
   if (!vs.length) text('No venue recorded this hour.', L + pw / 2, T + ph / 2, C.t2, 'center', 500, 13);
 }
 
@@ -263,11 +263,11 @@ function paintHist() {
   const vals = vs.flatMap((v) => HOURS.map((t) => bp(v.byHour[t], sel))).filter((x) => x != null), top = Math.max(1, ...vals);
   hitHour = { L, cw, n };
   vs.forEach((v, r) => {
-    const y = T + r * rowH; text(v.name, L - 12, y + rowH / 2, v.monad ? C.yellow : C.t2, 'right', v.monad ? 650 : 500, 12);
+    const y = T + r * rowH; text(v.name, L - 12, y + rowH / 2, v.monad ? C.hi : C.t2, 'right', v.monad ? 650 : 500, 12);
     HOURS.forEach((t, c) => { const b = bp(v.byHour[t], sel), x = L + c * cw;
       if (b == null) { g.fillStyle = C.soft; g.fillRect(x, y + 2, cw - gap, rowH - 4); return; }
-      const al = .14 + .86 * Math.sqrt(b / top); g.fillStyle = v.monad ? C.yellow : C.orange; g.globalAlpha = al; g.fillRect(x, y + 2, cw - gap, rowH - 4); g.globalAlpha = 1;
-      if (cw >= 56) text(money(SIZES[sel] * b / 10000), x + (cw - gap) / 2, y + rowH / 2, al > .5 ? '#060708' : C.text, 'center', 650, 12); });
+      const al = .14 + .86 * Math.sqrt(b / top); g.fillStyle = v.monad ? C.monad : C.cex; g.globalAlpha = al; g.fillRect(x, y + 2, cw - gap, rowH - 4); g.globalAlpha = 1;
+      if (cw >= 56) text(money(SIZES[sel] * b / 10000), x + (cw - gap) / 2, y + rowH / 2, al > .5 ? C.ink : C.text, 'center', 650, 12); });
   });
   const x = L + hi * cw; g.strokeStyle = C.text; g.lineWidth = 1.5; g.strokeRect(x - 1, T, cw - gap + 2, vs.length * rowH);
   const every = Math.max(1, Math.ceil(88 / cw));
@@ -304,11 +304,11 @@ function draw() {
   $('stats').innerHTML =
     stat(cheap ? `Cheapest, ${cheap.name}` : 'Cheapest', cheap ? money(cost(cheap, sel)) : 'None') +
     (diff != null
-      ? stat(`On Monad, ${m.name}`, money(cost(m, sel)), C.yellow) +
-        stat(diff >= 0 ? 'Extra on Monad' : 'Saved on Monad', (diff >= 0 ? '+' : '-') + money(Math.abs(diff)), diff > 0 ? C.orange : C.blue) +
+      ? stat(`On Monad, ${m.name}`, money(cost(m, sel)), C.hi) +
+        stat(diff >= 0 ? 'Extra on Monad' : 'Saved on Monad', (diff >= 0 ? '+' : '-') + money(Math.abs(diff)), diff > 0 ? C.amber : C.cyan) +
         stat(diff >= 0 ? 'Monad costs' : 'Exchanges cost', diff >= 0 ? times(cost(m, sel), cost(ref, sel)) : times(cost(ref, sel), cost(m, sel)))
-      : m ? stat(`On Monad, ${m.name}`, money(cost(m, sel)), C.yellow)
-      : list.length > 1 ? stat(`Dearest, ${dear.name}`, money(cost(dear, sel)), C.orange) + stat('Dearest costs', times(cost(dear, sel), cost(cheap, sel))) : '') +
+      : m ? stat(`On Monad, ${m.name}`, money(cost(m, sel)), C.hi)
+      : list.length > 1 ? stat(`Dearest, ${dear.name}`, money(cost(dear, sel)), C.amber) + stat('Dearest costs', times(cost(dear, sel), cost(cheap, sel))) : '') +
     stat('Can fill it', `${list.length} of ${vs.length}`) +
     '<span class="grow"></span>' +
     stat('Middle spread', spreads.length ? pct(spreads[Math.floor(spreads.length / 2)]) : 'n/a', null, 2) +
@@ -323,7 +323,7 @@ function draw() {
     : `Cost of a ${size$(s)} order on each venue for each of ${HOURS.length} recorded hours.`);
   $('srTable').innerHTML = `<caption>Cost of one order in dollars, ${esc(hourRange(HOURS[hi]))} UTC</caption><thead><tr><th scope="col">Venue</th>${SIZES.map((x) => `<th scope="col">${size$(x)}</th>`).join('')}</tr></thead><tbody>` +
     vs.map((v) => `<tr><th scope="row">${esc(v.name)}</th>${SIZES.map((x, i) => `<td>${cost(v, i) == null ? 'Book too thin' : money(cost(v, i))}</td>`).join('')}</tr>`).join('') + '</tbody>';
-  $('status').innerHTML = `<span><i class="dot" style="background:${C.yellow}"></i>Monad order book</span><span><i class="dot" style="background:${C.cex}"></i>Centralized exchange</span>` +
+  $('status').innerHTML = `<span><i class="dot" style="background:${C.monad}"></i>Monad order book</span><span><i class="dot" style="background:${C.cex}"></i>Centralized exchange</span>` +
     `<span><i></i>${vs.length} of ${ALL.length} venues recorded this hour</span>` +
     '<span class="grow"></span><span>Cost is half the average spread for the size, before fees. Recorded with monte on one laptop.</span>';
   paint();
