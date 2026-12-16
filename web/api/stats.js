@@ -1,7 +1,16 @@
 // GET /api/stats
 // Reads monte's hourly_market_stats table (written by monte's own
-// hourly_market_stats_db.py) and returns the last full hour per market plus
-// seven days of history. Only complete hours are returned.
+// hourly_market_stats_db.py) and hourly_liquidity_extra (written by
+// run/extra_stats.py), and returns seven days of complete hours per market.
+//
+// Per hour:
+//   t, gap (best-price spread, bps), spread[] (monte's whole-book spread per size, bps),
+//   notional, trades, price
+//   x: measured inside 2% of the best price on each side, the same for every venue
+//     book   share of the hour with a two-sided book recorded
+//     bid, ask   dollars resting within the band (average), more: true if above $5M at times
+//     s[]    per size: [buy bps, sell bps, worst spread bps, share fillable both sides,
+//            share fillable to buy, share fillable to sell]
 import { neon } from '@neondatabase/serverless';
 
 const SIZES = [100, 1000, 10000, 25000, 50000, 100000];
@@ -28,6 +37,22 @@ export default async function handler(req, res) {
         AND update_count > 0
       ORDER BY instrument, date, hour`;
 
+    // the extra numbers arrive a moment after monte's; an older database has no such table
+    let extra = [];
+    try {
+      extra = await sql`
+        SELECT instrument, to_char(date, 'YYYY-MM-DD') AS day, hour, data
+        FROM hourly_liquidity_extra
+        WHERE (date + make_interval(hours => hour::int)) >= (now() AT TIME ZONE 'utc') - interval '7 days'`;
+    } catch (e) {
+      if (!/relation .* does not exist/i.test(String(e && e.message))) throw e;
+    }
+    const xs = new Map(extra.map((r) => [`${r.instrument}|${r.day}|${r.hour}`, r.data]));
+    const pack = (d) => d && {
+      book: d.book, bid: d.depth_bid, ask: d.depth_ask, more: !!d.depth_capped,
+      s: SIZES.map((n) => { const z = (d.sizes || {})[n]; return z ? [z.buy, z.sell, z.worst, z.up, z.buy_up, z.sell_up] : null; }),
+    };
+
     const markets = {};
     for (const r of rows) {
       const m = (markets[r.instrument] ||= { instrument: r.instrument, hours: [] });
@@ -38,6 +63,7 @@ export default async function handler(req, res) {
         notional: num(r.notional),
         trades: num(r.trade_count),
         price: num(r.start_price),
+        x: pack(xs.get(`${r.instrument}|${r.day}|${r.hour}`)) || null,
       });
     }
     const list = Object.values(markets);

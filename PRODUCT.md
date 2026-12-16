@@ -8,10 +8,21 @@ A public, open-source page that answers one question: what does it cost to trade
 
 The numbers come from order books recorded with [monte](https://github.com/monad-xyz/monte), used as-is, and from monte's own hourly stats. Using monte is the point of the project.
 
+## What it measures
+
+Everything is measured inside the same band for every venue: 2% from the best price on the side being traded, sampled every 10 seconds (`run/extra_stats.py`, built on monte's signals).
+
+- Cost of an order by size, to buy and to sell, in dollars and basis points.
+- Depth within 2%, the usual yardstick for market makers.
+- How much of the hour each size could be filled, and the worst sampled moment.
+- Spread and traded volume, from monte's own hourly stats.
+
+Not yet: fees, futures, Monad pools, raw recordings for download.
+
 ## Who it is for
 
-- People who trade MON and want to know where an order of a given size is cheapest. (assumed)
-- Token and exchange teams on Monad who want a neutral view of their order-book depth against the big venues. (assumed)
+- People judging whether MON liquidity is healthy: teams building on Monad (Kuru, Crystal), market makers, exchange listing teams, analysts. (assumed)
+- People and bots choosing where to trade a given size of MON. (assumed)
 - AI agents, through a connector that returns the same numbers with units and a time.
 
 ## What it is not

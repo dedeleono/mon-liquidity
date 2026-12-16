@@ -60,6 +60,9 @@ EOF
     PYTHONPATH=src python3 scripts/market_data/hourly_market_stats_db.py upsert --csv "$csv" --table-name hourly_market_stats >/dev/null \
       && echo "$(date -u +%FT%TZ) $day: loaded $rows hourly rows" || echo "$(date -u +%FT%TZ) $day: database load FAILED"
   else
-    echo "$(date -u +%FT%TZ) $day: no finished hour with data yet"
+    echo "$(date -u +%FT%TZ) $day: no finished hour with data yet"; continue
   fi
+  # depth within 2%, how often each size can be filled, buy and sell cost (see run/extra_stats.py)
+  echo "$(date -u +%FT%TZ) extra $(python3 "$ROOT/run/extra_stats.py" --date "$day" --stats-csv "$csv" --market-data-root "$CLOSED" \
+    --signal-sampling-binary "$ROOT/bin/signal_sampling" --load 2>>"$OUT/stats-$day.err" | tr '\n' ' ')"
 done

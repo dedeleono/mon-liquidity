@@ -11,7 +11,7 @@ A dark, dense desk tool that fills the screen like an app, not a web page that s
 Desktop (1000px and wider), full window height, no page scroll:
 
 1. Top bar, 52px: mark and name, site links as pills, a "Proof of concept" tag.
-2. Second bar, 52px, a rounded panel: "MON" with its price, the hour shown, a "How to read this" button, the two view tabs in the middle, the purple feedback button on the right.
+2. Second bar, 52px, a rounded panel: "MON" with its price, the hour shown, a "How to read this" button, the three view tabs in the middle, the purple feedback button on the right.
 3. Main grid, 8px gaps: a 300px left rail and one big panel.
    - Rail: purple headline card, "Cheapest first" bars, venue list (scrolls inside itself, notes included).
    - Big panel: a row of large figures, the chart filling the rest, a 54px control strip with the order sizes and the hour.
@@ -43,10 +43,11 @@ System sans, 13px base. Sizes: 12, 12.5, 13, 14, 15, 19, 20, 34 px, plus the hea
 
 - Headline card (purple): title, figure, a ratio bar, two labelled ends (cheapest on the left).
 - Bars: one row per venue that can fill the order, cheapest first, 29px rows.
-- Venue list: 27px rows with spread and amount traded; "Not recorded" where a venue has no hour; an amber "Partial" tag with the reason underneath.
+- Venue list: 27px rows with spread in basis points, depth within 2% and amount traded; "Not recorded" where a venue has no hour; an amber "Partial" tag with the reason underneath.
 - Figures row: 34px values with a small label above; two quieter 20px figures on the right.
 - Chart, drawn on a canvas, two views:
-  - Cost by size: one line per venue, order size on a log scale, cost as a share of the order. An open ring marks where a book runs out. Click to pick a size.
+  - Cost by size: one line per venue, order size on a log scale, cost in basis points. An open ring marks the largest size a venue can fill within 2%. Click to pick a size.
+  - Depth: one row per venue, buy orders within 2% drawn to the left of a centre line and sell orders to the right, deepest venue first.
   - Hour by hour: a grid of venues by hours, brighter means dearer (log scale), dark means not recorded. Click to pick an hour.
   - Pointing at the chart shows a small readout: every venue's cost at that size in dollars and as a share, with the nearest venue's line brought forward and the rest faded. Pointing at a venue in the rail brings its line forward too.
   - A visually hidden table carries the same numbers for screen readers.

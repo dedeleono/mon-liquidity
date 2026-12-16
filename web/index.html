@@ -47,9 +47,9 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .main{flex:1;min-height:0;display:grid;gap:8px;padding:8px;grid-template-columns:300px minmax(0,1fr)}
 .rail{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px;min-height:0}
 .box{background:var(--panel);border-radius:12px;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
-.box>header{height:34px;flex:none;display:flex;align-items:center;gap:16px;padding:0 12px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}
+.box>header{height:34px;flex:none;display:flex;align-items:center;gap:16px;padding:0 16px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}
 .box>header h2{font-weight:600}
-.box>header .cols{margin-left:auto;display:grid;grid-template-columns:72px 72px;text-align:right;color:var(--text-3)}
+.box>header .cols{margin-left:auto;display:grid;grid-template-columns:70px 62px 58px;text-align:right;color:var(--text-3)}
 /* hero */
 .hero{border-radius:12px;background:var(--monad);color:var(--ink);padding:14px 16px 16px}
 .hero h2{font-size:14px;font-weight:600}
@@ -65,10 +65,10 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .bars b{text-align:right;font-weight:600}
 /* venue list */
 .list{flex:1;min-height:0;overflow:auto}
-.list .row{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px;min-height:27px;align-items:center;padding:0 16px;font-size:12.5px;border-top:1px solid var(--line-soft);text-align:right}
+.list .row{display:grid;grid-template-columns:minmax(0,1fr) 58px 62px 58px;min-height:27px;align-items:center;padding:0 16px;font-size:12.5px;border-top:1px solid var(--line-soft);text-align:right}
 .list .row:first-child{border-top:0}
 .list .row span:first-child{text-align:left;display:flex;align-items:center;gap:8px}
-.list .row span:nth-child(2){color:var(--text-2)}
+.list .row span:nth-child(2),.list .row span:nth-child(3){color:var(--text-2)}
 .list .row span:last-child{font-weight:650}
 .dot{width:8px;height:8px;border-radius:2px;flex:none}
 .tag{padding:0 5px;border-radius:4px;background:var(--amber);color:var(--ink);font-size:11px;font-weight:650;line-height:16px}
@@ -111,11 +111,14 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 /* what the pointer is over */
 .tip{position:absolute;z-index:2;left:0;top:0;pointer-events:none;min-width:200px;padding:10px 12px;border-radius:8px;background:var(--raised);box-shadow:0 10px 28px rgb(0 0 0 / .5),0 0 0 1px var(--line);font-size:12.5px}
 .tip h3{margin:0 0 6px;font:inherit;font-weight:650;white-space:nowrap}
-.tip div{display:grid;grid-template-columns:8px minmax(0,1fr) auto 44px;gap:8px;align-items:center;height:21px;color:var(--text-2);white-space:nowrap}
+.tip div{display:grid;grid-template-columns:8px minmax(64px,1fr) 58px 56px 38px;gap:8px;align-items:center;height:21px;color:var(--text-2);white-space:nowrap}
 .tip div.on{color:var(--text);font-weight:650}
 .tip b{font-weight:600;color:var(--text);text-align:right}
 .tip em{font-style:normal;text-align:right;color:var(--text-3)}
-.tip p{margin-top:6px;color:var(--text-3);font-size:12px}
+.tip p{margin-top:6px;color:var(--text-3);font-size:12px;white-space:nowrap}
+.tip p.k{display:flex;justify-content:space-between;gap:24px;margin-top:4px;color:var(--text-2);font-size:12.5px}
+.tip p.k b{font-weight:600;color:var(--text)}
+.tip .hd em{font-size:11.5px}
 .list .row:hover{background:var(--line-soft)}
 .bars div:hover span:first-child{color:var(--text)}
 /* how to read this */
@@ -189,6 +192,7 @@ input[type=range]:disabled{opacity:.4;cursor:default}
     <span class="grow"></span>
     <div class="tabs" role="tablist" aria-label="View">
       <button type="button" role="tab" id="tab-curve" aria-selected="true" aria-controls="plot">Cost by size</button>
+      <button type="button" role="tab" id="tab-depth" aria-selected="false" aria-controls="plot">Depth</button>
       <button type="button" role="tab" id="tab-hist" aria-selected="false" aria-controls="plot">Hour by hour</button>
     </div>
     <span class="grow"></span>
@@ -210,7 +214,7 @@ input[type=range]:disabled{opacity:.4;cursor:default}
         <div class="bars" id="bars"></div>
       </section>
       <section class="box" aria-labelledby="listTitle">
-        <header><h2 id="listTitle"></h2><span class="cols"><span>Spread</span><span>Traded</span></span></header>
+        <header><h2 id="listTitle"></h2><span class="cols"><span>Spread, bps</span><span>Depth 2%</span><span>Traded</span></span></header>
         <div class="list"><div id="list"></div><div class="fine" id="fine"></div></div>
       </section>
     </div>
@@ -240,11 +244,13 @@ input[type=range]:disabled{opacity:.4;cursor:default}
   <header><h2>How to read this</h2><button type="button" class="latest" popovertarget="how" popovertargetaction="hide">Close</button></header>
   <p class="now" id="howNow"></p>
   <h3>What the cost is</h3>
-  <p>To buy or sell MON straight away you pay a little worse than the middle price. That difference is the cost shown here, in dollars. Bigger orders reach deeper into the order book, so they cost more. Exchange fees are not included.</p>
+  <p>To buy or sell MON straight away you pay a little worse than the middle price. That difference is the cost shown here. It is given in dollars and in basis points (bps): 1 bp is 0.01% of the order. Bigger orders reach deeper into the order book, so they cost more. Exchange fees are not included.</p>
   <h3>How it is measured</h3>
-  <p><a href="https://github.com/monad-xyz/monte">monte</a> records every venue's full order book. For each hour it averages the gap between buying and selling a given size. One order pays half of that gap.</p>
+  <p><a href="https://github.com/monad-xyz/monte">monte</a> records every venue's full order book. Every 10 seconds, each book is walked to see what buying and what selling the order would cost, counting only orders within 2% of the best price. The band is the same for every venue. The cost shown is the average of buying and selling. A size counts as fillable when it fits inside the band at least half of the time.</p>
+  <h3>Depth</h3>
+  <p>Depth within 2% is how many dollars of orders sit inside that band, on average over the hour. Buy orders are room to sell into, sell orders are room to buy from. It is the usual yardstick for how much a market can absorb.</p>
   <h3>Reading the chart</h3>
-  <p>Each line is a venue. Small orders are on the left, large ones on the right, and higher means more expensive. A ring marks where a venue's book could not fill a larger order. Purple is a Monad order book, grey is a centralized exchange.</p>
+  <p>Each line is a venue. Small orders are on the left, large ones on the right, and higher means more expensive. A ring marks the largest size a venue could fill within 2%. Purple is a Monad order book, grey is a centralized exchange.</p>
   <h3>Known gaps</h3>
   <p>This is a proof of concept recording on one laptop, so hours go missing when it sleeps. Kuru's book is partial for now, which makes it look more expensive than it is.</p>
 </div>
@@ -263,18 +269,27 @@ const money = (v) => '$' + (v < 100 ? v.toFixed(2) : Math.round(v).toLocaleStrin
 const whole = (v) => '$' + (v < 10 ? v.toFixed(2) : Math.round(v).toLocaleString('en-US'));
 const size$ = (s) => '$' + s.toLocaleString('en-US');
 const sizeK = (s) => (s >= 1000 ? '$' + s / 1000 + 'k' : '$' + s);
-const pct = (bp) => (bp / 100).toFixed(2) + '%';
+const bps = (b) => (b >= 100 ? Math.round(b) : b >= 10 ? b.toFixed(1) : b.toFixed(2)) + ' bps';
+const share = (x) => Math.round(x * 100) + '%';
 const big$ = (v) => (v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? '$' + Math.round(v / 1e3) + 'k' : '$' + Math.round(v));
 const day = (t) => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const hm = (t) => new Date(t).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
 const hourRange = (t) => `${day(t)}, ${hm(t)}–${hm(Date.parse(t) + 36e5)}`;
 const color = (v) => (v.monad ? C.monad : C.cex);
 
-let SIZES = [], ALL = [], HOURS = [], sel = 2, hi = 0, view = 'curve', hitSize = [], hitHour = null, geo = null;
+let SIZES = [], ALL = [], HOURS = [], sel = 2, hi = 0, view = 'curve', hitSize = [], hitHour = null, hitDepth = null, geo = null;
 let hot = null, hov = null; // venue and size the pointer is on
 const at = (v) => v.byHour[HOURS[hi]];
-// monte measures the full buy-sell spread for a size; one order pays half of it
-const bp = (h, i) => (h && h.spread[i] != null ? h.spread[i] / 2 : null);
+const FILL = 0.5; // a size counts as fillable when it fits within 2% of the best price at least half the time
+const xs = (h, i) => (h && h.x && h.x.s[i]) || null; // [buy bps, sell bps, worst spread bps, fillable, buy fillable, sell fillable]
+// One order's cost in bps: the average of buying and selling inside the 2% band, the same band for every venue.
+// Hours measured before that existed fall back to monte's whole-book spread, of which one order pays half.
+const bp = (h, i) => { if (!h) return null; const z = xs(h, i);
+  if (h.x) return z && z[3] >= FILL && z[0] != null && z[1] != null ? (z[0] + z[1]) / 2 : null;
+  return h.spread[i] != null ? h.spread[i] / 2 : null; };
+const why = (h, i) => { if (!h) return 'Not recorded'; const z = xs(h, i); if (!z) return 'Too thin within 2%';
+  return z[4] < FILL && z[5] >= FILL ? 'Too thin to buy' : z[5] < FILL && z[4] >= FILL ? 'Too thin to sell' : 'Too thin within 2%'; };
+const depth = (h) => (h && h.x && h.x.bid != null ? h.x.bid + h.x.ask : null);
 const cost = (v, i) => { const b = bp(at(v), i); return b == null ? null : SIZES[i] * b / 10000; };
 const here = () => ALL.filter((v) => at(v));
 const ranked = (i) => here().filter((v) => cost(v, i) != null).sort((a, b) => cost(a, i) - cost(b, i));
@@ -287,18 +302,18 @@ new ResizeObserver(fit).observe(cv);
 const text = (s, x, y, fill, align = 'left', weight = 500, px = 11.5) => { g.font = `${weight} ${px}px ${FONT}`; g.fillStyle = fill; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); };
 
 function paintCurve() {
-  const L = 52, R = 78, T = 30, B = 30, pw = W - L - R, ph = H - T - B, vs = here();
+  const L = 44, R = 78, T = 30, B = 30, pw = W - L - R, ph = H - T - B, vs = here();
   const lx = (s) => L + (Math.log10(s) - 2) / 3 * pw;
   const pts = vs.map((v) => ({ v, p: SIZES.map((s, i) => bp(at(v), i)) }));
   const top = Math.max(4, ...pts.flatMap((o) => o.p.filter((x) => x != null))) * 1.12;
   const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500].find((s) => top / s <= 5) || 1000;
   const ly = (b) => T + ph - b / top * ph;
-  for (let b = 0; b <= top; b += step) { g.strokeStyle = C.soft; g.lineWidth = 1; g.beginPath(); g.moveTo(L, ly(b) + .5); g.lineTo(L + pw, ly(b) + .5); g.stroke(); text(pct(b), L - 10, ly(b), C.t3, 'right'); }
+  for (let b = 0; b <= top; b += step) { g.strokeStyle = C.soft; g.lineWidth = 1; g.beginPath(); g.moveTo(L, ly(b) + .5); g.lineTo(L + pw, ly(b) + .5); g.stroke(); text(String(b), L - 10, ly(b), C.t3, 'right'); }
   hitSize = SIZES.map((s) => lx(s));
   const placed = [];
   [sel, 0, SIZES.length - 1, ...SIZES.keys()].forEach((i) => { const x = lx(SIZES[i]); if (placed.some((q) => Math.abs(q - x) < 44)) return; placed.push(x); text(sizeK(SIZES[i]), x, H - B + 15, i === sel ? C.text : C.t3, 'center', i === sel ? 650 : 500); });
-  text(W < 520 ? 'Cost, share of order' : 'Cost of one order, as a share of its size', L, 9, C.t3);
-  if (pts.some((o) => o.p.includes(null) && o.p.some((x) => x != null))) { const tx = L + pw; text('book runs out', tx, 9, C.t3, 'right'); const w = g.measureText('book runs out').width; g.strokeStyle = C.t3; g.lineWidth = 1.5; g.beginPath(); g.arc(tx - w - 10, 9, 3.5, 0, 7); g.stroke(); }
+  text(W < 520 ? 'Cost in bps' : 'Cost of one order in basis points (1 bp = 0.01% of the order)', L, 9, C.t3);
+  if (pts.some((o) => o.p.includes(null) && o.p.some((x) => x != null))) { const tx = L + pw; const lab = W < 520 ? 'largest fillable' : 'largest size fillable within 2%'; text(lab, tx, 9, C.t3, 'right'); const w = g.measureText(lab).width; g.strokeStyle = C.t3; g.lineWidth = 1.5; g.beginPath(); g.arc(tx - w - 10, 9, 3.5, 0, 7); g.stroke(); }
   // the chosen order size
   g.strokeStyle = C.cyan; g.lineWidth = 1; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(lx(SIZES[sel]) + .5, T); g.lineTo(lx(SIZES[sel]) + .5, T + ph); g.stroke(); g.setLineDash([]);
   geo = { lx, ly, pts };
@@ -324,7 +339,7 @@ function paintCurve() {
 function paintHist() {
   const L = W < 520 ? 70 : 92, R = 18, T = 30, B = 30, vs = ALL.slice().sort((a, b) => (b.monad ? 1 : 0) - (a.monad ? 1 : 0)), n = HOURS.length;
   const pw = W - L - R, rowH = Math.min(72, (H - T - B) / Math.max(1, vs.length)), cw = Math.min(64, pw / n), gap = cw > 6 ? 2 : 0;
-  text(`Cost of a ${size$(SIZES[sel])} order each hour. Brighter costs more, dark gaps were not recorded.`.slice(0, W < 520 ? 34 : 200), L, 9, C.t3);
+  text(`Cost of a ${size$(SIZES[sel])} order each hour. Brighter costs more, dark means not recorded or not fillable.`.slice(0, W < 520 ? 34 : 200), L, 9, C.t3);
   const vals = vs.flatMap((v) => HOURS.map((t) => bp(v.byHour[t], sel))).filter((x) => x != null), top = Math.max(1, ...vals), low = Math.max(.01, Math.min(top, ...vals)), span = Math.log(top / low) || 1;
   hitHour = { L, T, cw, rowH, n, vs };
   vs.forEach((v, r) => {
@@ -340,7 +355,25 @@ function paintHist() {
   HOURS.forEach((t, c) => { if (c % every === 0 || n < every && c === 0) text(hm(t) === '00:00' || c === 0 ? `${day(t)} ${hm(t)}` : hm(t), L + c * cw + (cw - gap) / 2, T + vs.length * rowH + 14, C.t3, 'center'); });
 }
 
-function paint() { if (!W || !ALL.length) return; g.clearRect(0, 0, W, H); view === 'curve' ? paintCurve() : paintHist(); }
+function paintDepth() {
+  const vs = here().filter((v) => depth(at(v)) != null).sort((a, b) => depth(at(b)) - depth(at(a)));
+  const narrow = W < 520, T = 40, B = 14, nameW = narrow ? 66 : 92, room = (W - nameW - 18) / 2, mid = nameW + room, half = room - (narrow ? 46 : 62);
+  text(narrow ? 'Room to sell' : 'Buy orders within 2%: room to sell', mid - 10, 9, C.t3, 'right'); text(narrow ? 'Room to buy' : 'Sell orders within 2%: room to buy', mid + 10, 9, C.t3);
+  if (!vs.length) { hitDepth = null; text('Depth is not measured for this hour yet.', W / 2, H / 2, C.t2, 'center', 500, 13); return; }
+  const rowH = Math.min(64, (H - T - B) / vs.length), top = Math.max(1, ...vs.flatMap((v) => [at(v).x.bid, at(v).x.ask]));
+  const bar = (x, y, w, h) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, 3) : g.rect(x, y, w, h); g.fill(); };
+  hitDepth = { T, rowH, vs };
+  g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath(); g.moveTo(mid + .5, T - 6); g.lineTo(mid + .5, T + vs.length * rowH); g.stroke();
+  vs.forEach((v, r) => { const x = at(v).x, y = T + r * rowH, bh = Math.min(28, rowH - 10), cy = y + rowH / 2, on = v.name === hot, plus = x.more ? '+' : '';
+    g.globalAlpha = hot && !on ? .35 : 1;
+    text(v.name, nameW - 12, cy, on ? C.text : v.monad ? C.hi : C.t2, 'right', v.monad || on ? 650 : 500, 12);
+    const wb = Math.max(2, x.bid / top * half), wa = Math.max(2, x.ask / top * half);
+    g.fillStyle = color(v); bar(mid - 2 - wb, cy - bh / 2, wb, bh); bar(mid + 3, cy - bh / 2, wa, bh);
+    text(big$(x.bid) + plus, mid - wb - 10, cy, C.text, 'right', 600, 12); text(big$(x.ask) + plus, mid + wa + 11, cy, C.text, 'left', 600, 12);
+    g.globalAlpha = 1; });
+}
+
+function paint() { if (!W || !ALL.length) return; g.clearRect(0, 0, W, H); view === 'curve' ? paintCurve() : view === 'hist' ? paintHist() : paintDepth(); }
 
 function draw() {
   const s = SIZES[sel], list = ranked(sel), monad = list.filter((v) => v.monad), rest = list.filter((v) => !v.monad);
@@ -360,12 +393,13 @@ function draw() {
   $('listTitle').textContent = `${ALL.length} venues`;
   $('list').innerHTML = ALL.map((v) => { const h = at(v);
     return `<div class="row" data-v="${esc(v.name)}"><span><i class="dot" style="background:${color(v)}"></i>${esc(v.name)}${v.note ? '<b class="tag">Partial</b>' : ''}</span>` +
-      (h ? `<span>${h.gap == null ? 'None' : pct(h.gap)}</span><span>${big$(h.notional || 0)}</span>` : `<span style="grid-column:2/4;color:var(--text-3)">Not recorded</span>`) + `</div>`; }).join('');
+      (h ? `<span>${h.gap == null ? 'None' : bps(h.gap).replace(' bps', '')}</span><span${h.x && h.x.bid != null ? ` title="Room to sell ${big$(h.x.bid)}, room to buy ${big$(h.x.ask)}"` : ''}>${depth(h) == null ? 'n/a' : big$(depth(h)) + (h.x.more ? '+' : '')}</span><span>${big$(h.notional || 0)}</span>`
+        : `<span style="grid-column:2/5;color:var(--text-3)">Not recorded</span>`) + `</div>`; }).join('');
   $('fine').innerHTML = ALL.filter((v) => v.note).map((v) => esc(v.note))
     .concat(ALL.some((v) => v.monad && at(v)) ? [] : ['Kuru and Crystal have no finished hour here yet.']).map((n) => `<p>${n}</p>`).join('');
   // stats
   const stat = (label, value, col, small) => `<div class="stat${small ? ' s' : ''}${small === 2 ? ' opt' : ''}"><p>${esc(label)}</p><p style="color:${col || C.text}">${esc(value)}</p></div>`;
-  const cheap = list[0], m = monad[0], ref = rest[0], spreads = vs.map((v) => at(v).gap).filter((x) => x != null).sort((a, b) => a - b);
+  const cheap = list[0], m = monad[0], ref = rest[0], deep = vs.map((v) => depth(at(v))).filter((x) => x != null), cov = Math.min(1, ...vs.map((v) => (at(v).x ? at(v).x.book : 1)));
   const diff = m && ref ? cost(m, sel) - cost(ref, sel) : null, dear = list[list.length - 1], times = (a, b) => (a / b >= 10 ? Math.round(a / b) : (a / b).toFixed(1)) + '×';
   $('stats').innerHTML =
     stat(cheap ? `Cheapest, ${cheap.name}` : 'Cheapest', cheap ? money(cost(cheap, sel)) : 'None') +
@@ -377,7 +411,7 @@ function draw() {
       : list.length > 1 ? stat(`Dearest, ${dear.name}`, money(cost(dear, sel)), C.amber) + stat('Dearest vs cheapest', times(cost(dear, sel), cost(cheap, sel))) : '') +
     stat('Can fill this size', `${list.length} of ${vs.length}`) +
     '<span class="grow"></span>' +
-    stat('Typical spread', spreads.length ? pct(spreads[Math.floor(spreads.length / 2)]) : 'n/a', null, 2) +
+    stat('Depth within 2%', deep.length ? big$(deep.reduce((a, b) => a + b, 0)) : 'n/a', null, 2) +
     stat('Traded this hour', big$(vs.reduce((a, v) => a + (at(v).notional || 0), 0)), null, true);
   // controls and status
   const many = HOURS.length > 1, latest = hi === HOURS.length - 1;
@@ -393,20 +427,22 @@ function draw() {
     : `In the hour shown, no venue's order book can fill a ${size$(s)} order.`;
   save();
   cv.setAttribute('aria-label', view === 'curve'
-    ? `Cost of one order as a share of its size, for each venue, from ${size$(SIZES[0])} to ${size$(SIZES[SIZES.length - 1])}. ` + (cheap ? `At ${size$(s)}, ${cheap.name} is cheapest at ${pct(bp(at(cheap), sel))}.` : '')
-    : `Cost of a ${size$(s)} order on each venue for each of ${HOURS.length} recorded hours.`);
+    ? `Cost of one order in basis points, for each venue, from ${size$(SIZES[0])} to ${size$(SIZES[SIZES.length - 1])}. ` + (cheap ? `At ${size$(s)}, ${cheap.name} is cheapest at ${bps(bp(at(cheap), sel))}.` : '')
+    : view === 'hist' ? `Cost of a ${size$(s)} order on each venue for each of ${HOURS.length} recorded hours.`
+    : 'Dollars of buy orders and of sell orders within 2% of the best price, for each venue. ' + vs.filter((v) => depth(at(v)) != null).map((v) => `${v.name}: ${big$(at(v).x.bid)} to sell into, ${big$(at(v).x.ask)} to buy.`).join(' '));
   $('srTable').innerHTML = `<caption>Cost of one order in dollars, ${esc(hourRange(HOURS[hi]))} UTC</caption><thead><tr><th scope="col">Venue</th>${SIZES.map((x) => `<th scope="col">${size$(x)}</th>`).join('')}</tr></thead><tbody>` +
-    vs.map((v) => `<tr><th scope="row">${esc(v.name)}</th>${SIZES.map((x, i) => `<td>${cost(v, i) == null ? 'Book too thin' : money(cost(v, i))}</td>`).join('')}</tr>`).join('') + '</tbody>';
+    vs.map((v) => `<tr><th scope="row">${esc(v.name)}</th>${SIZES.map((x, i) => `<td>${cost(v, i) == null ? 'Not fillable within 2%' : money(cost(v, i))}</td>`).join('')}</tr>`).join('') + '</tbody>';
   $('status').innerHTML = `<span><i class="dot" style="background:${C.monad}"></i>Monad order book</span><span><i class="dot" style="background:${C.cex}"></i>Centralized exchange</span>` +
-    `<span><i></i>${vs.length} of ${ALL.length} venues recorded this hour</span>` +
-    '<span class="grow"></span><span>Cost is half the average spread for the size, before fees. Recorded with monte on one laptop.</span>';
+    `<span><i></i>${vs.length} of ${ALL.length} venues recorded${cov < .95 ? ` for ${share(cov)} of this hour` : ' this hour'}</span>` +
+    '<span class="grow"></span><span>Cost is the average of buying and selling within 2% of the best price, before fees. Recorded with monte on one laptop.</span>';
   paint();
 }
 
-function setView(v) { view = v; hot = hov = null; $('tip').hidden = true; $('tab-curve').setAttribute('aria-selected', String(v === 'curve')); $('tab-hist').setAttribute('aria-selected', String(v === 'hist')); draw(); }
+function setView(v) { view = v; hot = hov = null; $('tip').hidden = true; ['curve', 'depth', 'hist'].forEach((k) => $('tab-' + k).setAttribute('aria-selected', String(v === k))); draw(); }
 const setHour = (i) => { hi = Math.max(0, Math.min(HOURS.length - 1, i)); draw(); };
 $('tab-curve').addEventListener('click', () => setView('curve'));
 $('tab-hist').addEventListener('click', () => setView('hist'));
+$('tab-depth').addEventListener('click', () => setView('depth'));
 $('seg').addEventListener('change', (e) => { sel = +e.target.value; draw(); });
 $('rHour').addEventListener('input', (e) => setHour(+e.target.value));
 $('prev').addEventListener('click', () => setHour(hi - 1));
@@ -423,28 +459,40 @@ function probe(e) {
     let v = null, best = 1e9; geo.pts.forEach((o) => { if (o.p[i] == null) return; const d = Math.abs(geo.ly(o.p[i]) - y); if (d < best) { best = d; v = o.v; } });
     return { x, y, i, v };
   }
+  if (view === 'depth') { const v = hitDepth && hitDepth.vs[Math.floor((y - hitDepth.T) / hitDepth.rowH)]; return v ? { x, y, v } : null; }
   if (!hitHour) return null;
   const c = Math.floor((x - hitHour.L) / hitHour.cw), row = Math.floor((y - hitHour.T) / hitHour.rowH);
   return c >= 0 && c < hitHour.n ? { x, y, c, v: hitHour.vs[row] || null } : null;
 }
 function showTip(h) {
-  const tip = $('tip'), line = (v, b, i, on) => `<div class="${on ? 'on' : ''}"><i class="dot" style="background:${color(v)}"></i><span>${esc(v.name)}</span>` +
-    (b == null ? `<em style="grid-column:3/5">${v.byHour[HOURS[h.c ?? hi]] ? 'Book too thin' : 'Not recorded'}</em>` : `<b>${money(SIZES[i] * b / 10000)}</b><em>${pct(b)}</em>`) + '</div>';
+  const tip = $('tip'), k = (label, value) => `<p class="k"><span>${label}</span><b>${value}</b></p>`;
+  const line = (v, hr, i, on) => { const b = bp(hr, i), z = xs(hr, i);
+    return `<div class="${on ? 'on' : ''}"><i class="dot" style="background:${color(v)}"></i><span>${esc(v.name)}</span>` +
+      (b == null ? `<em style="grid-column:3/6">${why(hr, i)}</em>` : `<b>${money(SIZES[i] * b / 10000)}</b><em>${bps(b)}</em><em>${z ? share(z[3]) : ''}</em>`) + '</div>'; };
+  // buying and selling apart, and the worst sampled moment, for the venue under the pointer
+  const sides = (v, hr, i) => { const z = xs(hr, i), d = (x) => money(SIZES[i] * x / 10000); if (!z) return '';
+    return (z[0] != null ? k(`${esc(v.name)}, to buy`, d(z[0])) : '') + (z[1] != null ? k(`${esc(v.name)}, to sell`, d(z[1])) : '') + (z[2] != null ? k('Worst moment', d(z[2] / 2)) : ''); };
   if (view === 'curve') {
     const rows = here().map((v) => ({ v, b: bp(at(v), h.i) })).sort((a, b) => (a.b ?? 1e9) - (b.b ?? 1e9));
-    tip.innerHTML = `<h3>${size$(SIZES[h.i])} order</h3>` + rows.map((o) => line(o.v, o.b, h.i, h.v && o.v.name === h.v.name)).join('') + (h.i !== sel ? '<p>Click to pick this size</p>' : '');
-  } else {
+    tip.innerHTML = `<h3>${size$(SIZES[h.i])} order</h3><div class="hd"><i></i><span></span><em>Cost</em><em>Of order</em><em>Fills</em></div>` +
+      rows.map((o) => line(o.v, at(o.v), h.i, h.v && o.v.name === h.v.name)).join('') + (h.v ? sides(h.v, at(h.v), h.i) : '') + (h.i !== sel ? '<p>Click to pick this size</p>' : '');
+  } else if (view === 'hist') {
     if (!h.v) { tip.hidden = true; return; }
-    tip.innerHTML = `<h3>${esc(hourRange(HOURS[h.c]))} UTC</h3>` + line(h.v, bp(h.v.byHour[HOURS[h.c]], sel), sel, true) + `<p>${size$(SIZES[sel])} order${h.c !== hi ? '. Click to pick this hour' : ''}</p>`;
+    const hr = h.v.byHour[HOURS[h.c]];
+    tip.innerHTML = `<h3>${esc(hourRange(HOURS[h.c]))} UTC</h3>` + line(h.v, hr, sel, true) + sides(h.v, hr, sel) + `<p>${size$(SIZES[sel])} order${h.c !== hi ? '. Click to pick this hour' : ''}</p>`;
+  } else {
+    const x = at(h.v).x, plus = x.more ? '+' : '';
+    tip.innerHTML = `<h3>${esc(h.v.name)}, within 2% of the best price</h3>` + k('Room to sell', big$(x.bid) + plus) + k('Room to buy', big$(x.ask) + plus) + k('Both sides', big$(x.bid + x.ask) + plus) +
+      (x.book < .95 ? `<p>Recorded for ${share(x.book)} of this hour</p>` : '');
   }
   tip.hidden = false;
   const w = tip.offsetWidth, t = tip.offsetHeight, left = h.x + 16 + w > W - 8 ? h.x - 16 - w : h.x + 16;
   tip.style.transform = `translate(${Math.max(8, left)}px,${Math.max(8, Math.min(H - t - 8, h.y - t / 2))}px)`;
 }
 cv.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const h = probe(e); if (!h) { hot = hov = null; $('tip').hidden = true; paint(); return; }
-  hot = h.v ? h.v.name : null; hov = view === 'curve' ? h.i : h.c; paint(); showTip(h); });
+  hot = h.v ? h.v.name : null; hov = view === 'curve' ? h.i : view === 'hist' ? h.c : null; paint(); showTip(h); });
 cv.addEventListener('pointerleave', () => { hot = hov = null; $('tip').hidden = true; paint(); });
-cv.addEventListener('click', (e) => { const h = probe(e); if (!h) return; if (view === 'curve') sel = h.i; else hi = h.c; draw(); if (e.pointerType !== 'touch' && !$('tip').hidden) showTip(h); });
+cv.addEventListener('click', (e) => { const h = probe(e); if (!h) return; if (view === 'curve') sel = h.i; else if (view === 'hist') hi = h.c; else return; draw(); if (e.pointerType !== 'touch' && !$('tip').hidden) showTip(h); });
 // pointing at a venue in the rail lights up its line
 ['bars', 'list'].forEach((id) => {
   $(id).addEventListener('pointerover', (e) => { const el = e.target.closest('[data-v]'); const v = el ? el.dataset.v : null; if (v !== hot) { hot = v; paint(); } });
@@ -453,7 +501,7 @@ cv.addEventListener('click', (e) => { const h = probe(e); if (!h) return; if (vi
 
 // the address keeps the view, so a link shows the same thing
 function save() {
-  const q = new URLSearchParams(); if (SIZES[sel] !== 10000) q.set('size', SIZES[sel]); if (hi !== HOURS.length - 1) q.set('hour', HOURS[hi].slice(0, 13)); if (view === 'hist') q.set('view', 'hours');
+  const q = new URLSearchParams(); if (SIZES[sel] !== 10000) q.set('size', SIZES[sel]); if (hi !== HOURS.length - 1) q.set('hour', HOURS[hi].slice(0, 13)); if (view !== 'curve') q.set('view', view === 'hist' ? 'hours' : 'depth');
   const h = q.toString(); if (h !== location.hash.slice(1)) history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
 }
 const say = (t, reload) => { $('main').hidden = true; $('msg').hidden = false; $('msgText').textContent = t; $('reload').hidden = !reload; };
@@ -474,7 +522,7 @@ function load(first) {
     const q = new URLSearchParams(first ? location.hash.slice(1) : '');
     const wantSize = keepSize ?? (+q.get('size') || 10000), wantHour = keepHour ?? (q.get('hour') ? HOURS.find((t) => t.startsWith(q.get('hour'))) : null);
     sel = Math.max(0, SIZES.indexOf(wantSize)); hi = wantHour && HOURS.includes(wantHour) ? HOURS.indexOf(wantHour) : HOURS.length - 1;
-    if (first && q.get('view') === 'hours') view = 'hist';
+    if (first && q.get('view')) view = { hours: 'hist', depth: 'depth' }[q.get('view')] || 'curve';
     if ($('seg').children.length !== SIZES.length) $('seg').innerHTML = SIZES.map((x, i) => `<label><input type="radio" name="size" value="${i}" aria-label="${size$(x)}"><span aria-hidden="true">${sizeK(x)}</span></label>`).join('');
     $('msg').hidden = true; $('main').hidden = false; setView(view); fit();
   }).catch(() => { if (first) say('Unable to load the numbers. Check your connection, then reload.', true); });
