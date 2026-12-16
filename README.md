@@ -27,8 +27,9 @@ left out by default. "With fees" adds each venue's taker fee for a new account,
 taken from monte's own fee table. A Uniswap pool's fee is part of its price, so
 it is always counted. Funding on futures and network fees are not counted.
 
-Venues: Kuru, Crystal and the Uniswap v3 and v4 MON/USDC pools on Monad; Coinbase,
-Kraken, Binance, Bybit and OKX spot; Binance, Bybit, OKX and Lighter futures.
+Venues: Kuru and Crystal on Monad; Coinbase, Kraken, Binance, Bybit and OKX spot;
+Binance, Bybit, OKX and Lighter futures. The Uniswap v3 and v4 MON/USDC pools on
+Monad are set up but switched off (see Known gaps).
 
 ## Use it from an AI agent
 
@@ -51,6 +52,9 @@ The raw numbers are also plain JSON at https://mon-liquidity.vercel.app/api/stat
 - Kuru's book is partial: orders placed before recording began are missing until
   they change, so its cost reads higher than it really is.
 - Hyperliquid is not recorded yet.
+- The Uniswap pools are not recorded yet: on the free public Monad network address,
+  four on-chain recorders from one machine get refused. They need their own address
+  (`MON_POOLS_RPC_URL`, see `run/start.sh`).
 
 ## Layout
 

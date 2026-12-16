@@ -10,7 +10,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MONTE="$ROOT/monte"; OUT="$ROOT/out"; CLOSED="$OUT/closed"
 INSTRUMENTS="COINBASE.MONUSD KRAKEN.MONUSD BINANCE.MONUSDT BYBIT.MONUSDT OKX.MONUSDT KURU2.MONUSDC CRYSTAL.MONUSDC"
 INSTRUMENTS="$INSTRUMENTS BINANCE.MONUSDTP BYBIT.MONUSDTP OKX.MONUSDTP LIGHTER.MONUSDCP"   # futures
-INSTRUMENTS="$INSTRUMENTS UNIV4.143.MONUSDC_500 UNIV3.143.MONUSDC_3000"                      # Uniswap pools on Monad
+# Uniswap pools on Monad: add UNIV4.143.MONUSDC_500 UNIV3.143.MONUSDC_3000 here once they are recorded (see start.sh)
 mkdir -p "$OUT"
 
 # the database address stays in web/.env.local (never printed, never committed)

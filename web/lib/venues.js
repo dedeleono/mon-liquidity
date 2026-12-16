@@ -9,11 +9,12 @@
 //   pool   the Uniswap pool's fee, already inside its prices
 //   note   a known gap in the numbers (shown with a "Partial" tag)
 //   miss   why a venue has no numbers at all
+const POOLS = 'The Uniswap pools are not recorded yet.';
 export const VENUES = {
   'KURU2.MONUSDC': { name: 'Kuru', monad: true, fee: 2, note: 'Kuru is partial: orders placed before recording began are missing until they change, so its cost reads higher than it really is.' },
   'CRYSTAL.MONUSDC': { name: 'Crystal', monad: true, fee: 3.5 },
-  'UNIV4.143.MONUSDC_500': { name: 'Uniswap v4', monad: true, fee: 0, pool: '0.05%' },
-  'UNIV3.143.MONUSDC_3000': { name: 'Uniswap v3', monad: true, fee: 0, pool: '0.30%' },
+  'UNIV4.143.MONUSDC_500': { name: 'Uniswap v4', monad: true, fee: 0, pool: '0.05%', miss: POOLS },
+  'UNIV3.143.MONUSDC_3000': { name: 'Uniswap v3', monad: true, fee: 0, pool: '0.30%', miss: POOLS },
   'COINBASE.MONUSD': { name: 'Coinbase', fee: 90 },
   'KRAKEN.MONUSD': { name: 'Kraken', fee: 80 },
   'BINANCE.MONUSDT': { name: 'Binance', fee: 10 },
