@@ -1,0 +1,66 @@
+name: Build monte for macOS (arm64)
+
+# Compiles the monte programs this project runs, on GitHub's machines, so the
+# Mac that records never has to compile anything. Run it by hand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      monte_ref:
+        description: monte commit to build
+        required: true
+        default: bc06456e2fe708406a05b4e0819f4ce4b71192d1
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - name: Get monte source
+        uses: actions/checkout@v4
+        with:
+          repository: monad-xyz/monte
+          ref: ${{ inputs.monte_ref }}
+
+      - name: Install the Rust version monte pins
+        run: rustup show
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: |
+          cargo build --release --locked \
+            -p monte-market-data-recorder \
+              --bin coinbase_recorder \
+              --bin hyperliquid_recorder \
+              --bin kuru2_recorder \
+              --bin lighter_recorder \
+              --bin kraken_recorder \
+              --bin binance_recorder \
+              --bin bybit_recorder \
+              --bin okx_recorder \
+              --bin crystal_recorder \
+            -p monte-live-viewer --bin live_viewer \
+            -p monte-signal-sampling --bin signal_sampling \
+            -p monte-market-data --bin feed_replay
+
+      - name: Collect programs
+        run: |
+          mkdir dist
+          for b in coinbase_recorder hyperliquid_recorder kuru2_recorder lighter_recorder \
+                   kraken_recorder binance_recorder bybit_recorder okx_recorder crystal_recorder \
+                   live_viewer signal_sampling feed_replay; do
+            cp "target/release/$b" dist/
+          done
+          echo "${{ inputs.monte_ref }}" > dist/MONTE_COMMIT
+          cp LICENSE dist/MONTE_LICENSE
+          ls -lh dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monte-macos-arm64
+          path: dist
+          retention-days: 30

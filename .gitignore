@@ -1,0 +1,10 @@
+# programs downloaded from the build, recordings, logs, monte's source checkout
+/bin/
+/data/
+/logs/
+/monte/
+/out/
+.env
+.DS_Store
+__pycache__/
+.venv/
