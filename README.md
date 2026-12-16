@@ -42,9 +42,9 @@ server. It is read-only and needs no login:
 - Claude Code: `claude mcp add --transport http mon-liquidity https://mon-liquidity.vercel.app/api/mcp`
 - Any other client that speaks MCP over HTTP: use the address as the server URL.
 
-Tools: `list_venues`, `get_trading_cost`, `get_depth`, `get_history`.
+Tools: `list_venues`, `get_trading_cost` (one size, every venue), `get_cost_curve` (every size, every venue), `get_depth`, `get_history`.
 
-The page at https://mon-liquidity.vercel.app/ai shows the same steps and lets you try a request.
+The page at https://mon-liquidity.vercel.app/ai shows the steps for each assistant and answers five trader questions live.
 
 The numbers can also be downloaded from https://mon-liquidity.vercel.app/data, as a CSV (`/api/csv`, one row per venue, hour and order size) or as JSON (`/api/stats`).
 

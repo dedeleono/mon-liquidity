@@ -51,9 +51,9 @@ async function load() {
   const byKind = { spot: [], futures: [] };
   for (const m of data.markets) byKind[kindOf(m.instrument)].push(m);
   const hours = (kind) => [...new Set(byKind[kind].flatMap((m) => m.hours.map((h) => h.t)))].sort();
-  // the hour used when none is asked for: the newest one that at least half the venues have numbers for,
-  // so a stretch where only some recorders ran is not served as "the latest"
-  const home = (kind) => { const all = hours(kind), n = all.map((t) => byKind[kind].filter((m) => m.hours.some((h) => h.t === t)).length), need = Math.max(...n, 0) / 2;
+  // the hour used when none is asked for: the newest one with as many venues as the best of the last three hours,
+  // and at least half of all venues, so an hour where only some recorders ran is not served as "the latest"
+  const home = (kind) => { const all = hours(kind), n = all.map((t) => byKind[kind].filter((m) => m.hours.some((h) => h.t === t)).length), need = Math.max(Math.max(...n, 0) / 2, ...n.slice(-3));
     for (let i = all.length - 1; i >= 0; i--) if (n[i] >= need) return all[i];
     return all[all.length - 1]; };
   return { data, byKind, hours, home };
@@ -67,7 +67,7 @@ function pickHour(all, want, home) {
 }
 
 const market = z.enum(['spot', 'futures']).default('spot').describe('spot is the token itself; futures are perpetual contracts');
-const hour = z.string().optional().describe('Hour to read, UTC, like 2026-12-16T04. Leave out for the latest finished hour that most venues were recorded in.');
+const hour = z.string().optional().describe('Hour to read, UTC, like 2026-12-16T04. Leave out for the latest finished hour with the most venues recorded.');
 const size = z.union(SIZES.map((s) => z.literal(s))).describe(`Order size in US dollars. One of ${SIZES.join(', ')}.`);
 const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
@@ -107,6 +107,23 @@ function build() {
       const rows = byKind[kind].map((m) => ({ m, h: m.hours.find((h) => h.t === pick.t) })).filter((o) => o.h).map((o) => costAt(o.m.instrument, o.h, i, include_fees));
       rows.sort((a, b) => (a.cost_bps ?? 1e12) - (b.cost_bps ?? 1e12));
       return text({ hour_utc: pick.t, market: kind, size_usd, fees_included: include_fees, band: 'orders within 2% of the best price', venues: rows });
+    } catch (e) { return fail('Could not read the numbers. Try again in a minute.'); }
+  });
+
+  server.registerTool('get_cost_curve', {
+    title: 'Cost by order size',
+    description: 'For one hour, each venue\'s cost in basis points at every order size from 100 to 100,000 dollars, and the largest size it can fill within 2% of the best price. One call gives the whole price-impact picture: how slippage grows with size on each venue.',
+    inputSchema: z.object({ market, hour, include_fees: z.boolean().default(false).describe('Add each venue\'s taker fee for a new account') }),
+    annotations: readOnly,
+  }, async ({ market: kind, hour: want, include_fees }) => {
+    try {
+      const { byKind, hours, home } = await load(), pick = pickHour(hours(kind), want, home(kind));
+      if (pick.error) return fail(pick.error);
+      const rows = byKind[kind].map((m) => ({ m, h: m.hours.find((h) => h.t === pick.t) })).filter((o) => o.h).map(({ m, h }) => { const v = meta(m.instrument);
+        const cost = SIZES.map((_, i) => { const c = costAt(m.instrument, h, i, include_fees); return c.fillable ? c.cost_bps : null; });
+        return { venue: v.name, instrument: m.instrument, on: where(v), cost_bps: cost, largest_fillable_usd: SIZES.filter((_, i) => cost[i] != null).pop() ?? null, ...(v.note ? { caveat: v.note } : {}) }; });
+      rows.sort((a, b) => (b.largest_fillable_usd || 0) - (a.largest_fillable_usd || 0) || (a.cost_bps[0] ?? 1e12) - (b.cost_bps[0] ?? 1e12));
+      return text({ hour_utc: pick.t, market: kind, fees_included: include_fees, band: 'orders within 2% of the best price', order_sizes_usd: SIZES, note: 'cost_bps lines up with order_sizes_usd; null means the size did not fit within the band for at least half the hour', venues: rows });
     } catch (e) { return fail('Could not read the numbers. Try again in a minute.'); }
   });
 
