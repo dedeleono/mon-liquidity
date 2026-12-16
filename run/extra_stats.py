@@ -59,7 +59,8 @@ ORDER_SIZES = (100, 1_000, 10_000, 25_000, 50_000, 100_000)  # as in monte's hou
 # Depth is read off a ladder: for each rung, the share of samples in which that
 # many dollars sat within the band.
 # Rungs are about 20% apart from $500 to $5M, so the estimate is good to roughly a tenth.
-DEPTH_LADDER = tuple(sorted({float(f"{500 * 1.2 ** k:.2g}") for k in range(52)}))
+# A few rungs below $500 keep a nearly empty book from reading as a few hundred dollars.
+DEPTH_LADDER = tuple(sorted({10.0, 25.0, 50.0, 100.0, 200.0, 350.0} | {float(f"{500 * 1.2 ** k:.2g}") for k in range(52)}))
 TABLE = "hourly_liquidity_extra"
 
 

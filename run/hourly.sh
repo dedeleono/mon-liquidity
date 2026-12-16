@@ -42,15 +42,26 @@ for day in $days; do
     --market-data-root "$CLOSED" --signal-sampling-binary "$ROOT/bin/signal_sampling" "${args[@]}" \
     --format csv --output "$raw" >/dev/null 2>"$OUT/stats-$day.err"
   [ -s "$raw" ] || { echo "$(date -u +%FT%TZ) $day: no numbers produced"; continue; }
-  rows="$(python3 -I - "$raw" "$csv" <<'EOF'
-import csv, sys
+  rows="$(python3 -I - "$raw" "$csv" "$CLOSED" <<'EOF'
+import csv, glob, sys
 from datetime import datetime, timedelta, timezone
 now = datetime.now(timezone.utc)
 src = list(csv.DictReader(open(sys.argv[1], newline="")))
+# An on-chain book with no orders changing all hour has no market updates, yet it was recorded:
+# its recorder still writes a book snapshot every minute. Count the hour when those files cover it.
+ONCHAIN = {"KURU2": "kuru2", "CRYSTAL": "crystal"}
+def snapshots_cover(instrument, start):
+    folder = ONCHAIN.get(instrument.split(".")[0])
+    if not folder:
+        return False
+    lo, hi = int(start.timestamp()) * 10**9, int((start + timedelta(hours=1)).timestamp()) * 10**9
+    names = glob.glob(f"{sys.argv[3]}/{folder}/snapshot/*/{start:%Y/%m/%d}/*_*.avro")
+    starts = [int(n.rsplit("/", 1)[1].split("_")[0]) for n in names]
+    return sum(lo <= t < hi for t in starts) >= 4  # all four 15-minute files
 keep = []
 for r in src:
-    end = datetime.fromisoformat(r["date"]).replace(tzinfo=timezone.utc) + timedelta(hours=int(r["hour"]) + 1)
-    if end <= now and int(r["update_count"] or 0) > 0:
+    start = datetime.fromisoformat(r["date"]).replace(tzinfo=timezone.utc) + timedelta(hours=int(r["hour"]))
+    if start + timedelta(hours=1) <= now and (int(r["update_count"] or 0) > 0 or snapshots_cover(r["instrument"], start)):
         keep.append(r)
 if keep:
     w = csv.DictWriter(open(sys.argv[2], "w", newline=""), fieldnames=list(src[0].keys()))

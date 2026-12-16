@@ -29,7 +29,6 @@ export async function readStats(url) {
     FROM hourly_market_stats
     WHERE (date + make_interval(hours => hour::int)) >= (now() AT TIME ZONE 'utc') - interval '7 days'
       AND (date + make_interval(hours => hour::int + 1)) <= (now() AT TIME ZONE 'utc')
-      AND update_count > 0
     ORDER BY instrument, date, hour`;
 
   // the extra numbers arrive a moment after monte's; an older database has no such table
