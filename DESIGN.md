@@ -52,6 +52,7 @@ System sans, 13px base. Sizes: 12, 12.5, 13, 14, 15, 19, 20, 34 px, plus the hea
   - Pointing at the chart shows a small readout: every venue's cost at that size in dollars and as a share, with the nearest venue's line brought forward and the rest faded. Pointing at a venue in the rail brings its line forward too.
   - A visually hidden table carries the same numbers for screen readers.
 - Spot or Futures: two buttons in a raised strip, the chosen one a lighter grey so it stays quieter than the view tabs (white) and the order size (cyan). Futures lists the perpetual contracts, with a note that funding is not counted.
+- With fees: one on/off button beside the order sizes, cyan when on. It adds each venue's taker fee for a new account, from monte's fee table, to every cost on the page, and lists the rates used under the venue list.
 - Order size: six buttons in one raised strip, the chosen one filled cyan to match the chosen-size marker on the chart.
 - Hour: earlier and later buttons, a slider (4px track, 16px white thumb), the hour in bold, and a "Latest" button when an older hour is shown. With one hour recorded only the hour and a short note show.
 - "How to read this": a light-dismiss panel in plain words, opening with the current numbers as a worked example. Not a blocking dialog.

@@ -144,7 +144,7 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 .msg button{margin-top:14px;height:34px;padding:0 14px;border:0;border-radius:8px;background:var(--text);color:var(--ink);font-weight:650;font-size:13px}
 
 @media (min-width:1000px){.app{height:100vh}.plot{min-height:0}}
-@media (min-width:1000px) and (max-width:1339px){.stat.opt,.ctl .note{display:none}}
+@media (min-width:1000px) and (max-width:1339px){.stat.s,.ctl .note,.ctl #rHour,.ctl label[for=rHour]{display:none}}
 @media (max-width:999px){
   .main{grid-template-columns:minmax(0,1fr)}
   .rail{display:contents}
@@ -230,7 +230,8 @@ input[type=range]:disabled{opacity:.4;cursor:default}
       <div class="plot" id="plot" role="tabpanel"><canvas id="cv" role="img"></canvas><div class="tip" id="tip" hidden></div></div>
       <table class="sr" id="srTable"></table>
       <div class="ctl">
-        <div class="f"><span class="lbl" id="lblSize">Order</span><div class="seg" id="seg" role="radiogroup" aria-labelledby="lblSize"></div></div>
+        <div class="f"><span class="lbl" id="lblSize">Order</span><div class="seg" id="seg" role="radiogroup" aria-labelledby="lblSize"></div>
+          <div class="seg"><label><input type="checkbox" id="fees"><span>With fees</span></label></div></div>
         <div class="f"><label for="rHour">Hour</label>
           <button type="button" class="step" id="prev" aria-label="Earlier hour"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4.5 7l4 4"/></svg></button>
           <input id="rHour" type="range" min="0" max="0" step="1">
@@ -250,7 +251,7 @@ input[type=range]:disabled{opacity:.4;cursor:default}
   <header><h2>How to read this</h2><button type="button" class="latest" popovertarget="how" popovertargetaction="hide">Close</button></header>
   <p class="now" id="howNow"></p>
   <h3>What the cost is</h3>
-  <p>To buy or sell MON straight away you pay a little worse than the middle price. That difference is the cost shown here. It is given in dollars and in basis points (bps): 1 bp is 0.01% of the order. Bigger orders reach deeper into the order book, so they cost more. Exchange fees are not included.</p>
+  <p>To buy or sell MON straight away you pay a little worse than the middle price. That difference is the cost shown here. It is given in dollars and in basis points (bps): 1 bp is 0.01% of the order. Bigger orders reach deeper into the order book, so they cost more. Exchange fees are left out until you switch on "With fees". That adds each venue's taker fee for a new account with no discounts, as monte lists them. Bigger accounts pay less, so treat it as the top of the range.</p>
   <h3>How it is measured</h3>
   <p><a href="https://github.com/monad-xyz/monte">monte</a> records every venue's full order book. Every 10 seconds, each book is walked to see what buying and what selling the order would cost, counting only orders within 2% of the best price. The band is the same for every venue. The cost shown is the average of buying and selling. A size counts as fillable when it fits inside the band at least half of the time.</p>
   <h3>Depth</h3>
@@ -264,13 +265,14 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 </div>
 
 <script>
+// fee: the taker fee in bps for a new account with no discounts, from monte's own fee table (crates/venues/src/fees.rs)
 const VENUES = {
-  'KURU2.MONUSDC': { name: 'Kuru', monad: true, note: 'Kuru is partial: orders placed before recording began are missing until they change, so its cost reads higher than it really is.' },
-  'CRYSTAL.MONUSDC': { name: 'Crystal', monad: true },
-  'COINBASE.MONUSD': { name: 'Coinbase' }, 'KRAKEN.MONUSD': { name: 'Kraken' }, 'BINANCE.MONUSDT': { name: 'Binance' }, 'BYBIT.MONUSDT': { name: 'Bybit' }, 'OKX.MONUSDT': { name: 'OKX' },
+  'KURU2.MONUSDC': { name: 'Kuru', monad: true, fee: 2, note: 'Kuru is partial: orders placed before recording began are missing until they change, so its cost reads higher than it really is.' },
+  'CRYSTAL.MONUSDC': { name: 'Crystal', monad: true, fee: 3.5 },
+  'COINBASE.MONUSD': { name: 'Coinbase', fee: 90 }, 'KRAKEN.MONUSD': { name: 'Kraken', fee: 80 }, 'BINANCE.MONUSDT': { name: 'Binance', fee: 10 }, 'BYBIT.MONUSDT': { name: 'Bybit', fee: 10 }, 'OKX.MONUSDT': { name: 'OKX', fee: 10 },
   // futures (perpetual contracts): instrument names end in P
-  'BINANCE.MONUSDTP': { name: 'Binance', perp: true }, 'BYBIT.MONUSDTP': { name: 'Bybit', perp: true }, 'OKX.MONUSDTP': { name: 'OKX', perp: true },
-  'LIGHTER.MONUSDCP': { name: 'Lighter', perp: true }, 'HYPERLIQUID.MONUSDCP': { name: 'Hyperliquid', perp: true, miss: 'Hyperliquid is not recorded yet.' },
+  'BINANCE.MONUSDTP': { name: 'Binance', perp: true, fee: 5 }, 'BYBIT.MONUSDTP': { name: 'Bybit', perp: true, fee: 5.5 }, 'OKX.MONUSDTP': { name: 'OKX', perp: true, fee: 5 },
+  'LIGHTER.MONUSDCP': { name: 'Lighter', perp: true, fee: 2.8 }, 'HYPERLIQUID.MONUSDCP': { name: 'Hyperliquid', perp: true, miss: 'Hyperliquid is not recorded yet.' },
 };
 const C = { monad: '#836EF9', hi: '#A99BFF', cyan: '#85E6FF', amber: '#FFAE45', cex: '#8A8799', text: '#FBFAF9', t2: '#BBB8C9', t3: '#8F8CA3', line: '#2B293D', soft: '#1B1A29', panel: '#131220', ink: '#0A0912' };
 const FONT = "-apple-system,BlinkMacSystemFont,Inter,'Segoe UI',sans-serif";
@@ -288,16 +290,17 @@ const hm = (t) => new Date(t).toLocaleString('en-GB', { hour: '2-digit', minute:
 const hourRange = (t) => `${day(t)}, ${hm(t)}–${hm(Date.parse(t) + 36e5)}`;
 const color = (v) => (v.monad ? C.monad : C.cex);
 
-let SIZES = [], ALL = [], HOURS = [], kind = 'spot', EVERY = [], HOURS_OF = { spot: [], perp: [] }, sel = 2, hi = 0, view = 'curve', hitSize = [], hitHour = null, hitDepth = null, geo = null;
+let SIZES = [], ALL = [], HOURS = [], kind = 'spot', fees = false, EVERY = [], HOURS_OF = { spot: [], perp: [] }, sel = 2, hi = 0, view = 'curve', hitSize = [], hitHour = null, hitDepth = null, geo = null;
 let hot = null, hov = null; // venue and size the pointer is on
 const at = (v) => v.byHour[HOURS[hi]];
 const FILL = 0.5; // a size counts as fillable when it fits within 2% of the best price at least half the time
 const xs = (h, i) => (h && h.x && h.x.s[i]) || null; // [buy bps, sell bps, worst spread bps, fillable, buy fillable, sell fillable]
 // One order's cost in bps: the average of buying and selling inside the 2% band, the same band for every venue.
 // Hours measured before that existed fall back to monte's whole-book spread, of which one order pays half.
+const fee = (h) => (fees && h ? h.fee || 0 : 0); // added to every cost while "With fees" is on
 const bp = (h, i) => { if (!h) return null; const z = xs(h, i);
-  if (h.x) return z && z[3] >= FILL && z[0] != null && z[1] != null ? (z[0] + z[1]) / 2 : null;
-  return h.spread[i] != null ? h.spread[i] / 2 : null; };
+  if (h.x) return z && z[3] >= FILL && z[0] != null && z[1] != null ? (z[0] + z[1]) / 2 + fee(h) : null;
+  return h.spread[i] != null ? h.spread[i] / 2 + fee(h) : null; };
 const why = (h, i) => { if (!h) return 'Not recorded'; const z = xs(h, i); if (!z) return 'Too thin within 2%';
   return z[4] < FILL && z[5] >= FILL ? 'Too thin to buy' : z[5] < FILL && z[4] >= FILL ? 'Too thin to sell' : 'Too thin within 2%'; };
 const depth = (h) => (h && h.x && h.x.bid != null ? h.x.bid + h.x.ask : null);
@@ -327,7 +330,7 @@ function paintCurve() {
   hitSize = SIZES.map((s) => lx(s));
   const placed = [];
   [sel, 0, SIZES.length - 1, ...SIZES.keys()].forEach((i) => { const x = lx(SIZES[i]); if (placed.some((q) => Math.abs(q - x) < 44)) return; placed.push(x); text(sizeK(SIZES[i]), x, H - B + 15, i === sel ? C.text : C.t3, 'center', i === sel ? 650 : 500); });
-  text(W < 520 ? 'Cost in bps' : 'Cost of one order in basis points (1 bp = 0.01% of the order)', L, 9, C.t3);
+  text(W < 520 ? (fees ? 'Cost in bps, with fees' : 'Cost in bps') : `Cost of one order in basis points (1 bp = 0.01% of the order)${fees ? ', fees included' : ''}`, L, 9, C.t3);
   if (pts.some((o) => o.p.includes(null) && o.p.some((x) => x != null))) { const tx = L + pw; const lab = W < 520 ? 'largest fillable' : 'largest size fillable within 2%'; text(lab, tx, 9, C.t3, 'right'); const w = g.measureText(lab).width; g.strokeStyle = C.t3; g.lineWidth = 1.5; g.beginPath(); g.arc(tx - w - 10, 9, 3.5, 0, 7); g.stroke(); }
   // the chosen order size
   g.strokeStyle = C.cyan; g.lineWidth = 1; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(lx(SIZES[sel]) + .5, T); g.lineTo(lx(SIZES[sel]) + .5, T + ph); g.stroke(); g.setLineDash([]);
@@ -412,6 +415,7 @@ function draw() {
         : `<span style="grid-column:2/5;color:var(--text-3)">Not recorded</span>`) + `</div>`; }).join('');
   $('fine').innerHTML = ALL.filter((v) => v.note || (v.miss && !at(v))).map((v) => esc(v.note || v.miss))
     .concat(vs.filter((v) => at(v).gap > 1000).map((v) => `${esc(v.name)} had no orders near the market price in this hour.`))
+    .concat(fees ? ['Fees added: ' + vs.filter((v) => v.fee != null).map((v) => `${esc(v.name)} ${+(v.fee / 100).toFixed(3)}%`).join(', ') + '. These are the rates for a new account with no discounts, as monte lists them. Bigger accounts pay less.'] : [])
     .concat(kind === 'perp' ? ['Funding payments are not counted, only the cost of getting in or out.'] : ALL.some((v) => v.monad && at(v)) ? [] : ['Kuru and Crystal have no finished hour here yet.']).map((n) => `<p>${n}</p>`).join('');
   // stats
   const stat = (label, value, col, small) => `<div class="stat${small ? ' s' : ''}${small === 2 ? ' opt' : ''}"><p>${esc(label)}</p><p style="color:${col || C.text}">${esc(value)}</p></div>`;
@@ -431,7 +435,7 @@ function draw() {
     stat('Traded this hour', big$(vs.reduce((a, v) => a + (at(v).notional || 0), 0)), null, true);
   // controls and status
   const many = HOURS.length > 1, latest = hi === HOURS.length - 1;
-  document.querySelectorAll('#seg input').forEach((el, i) => { el.checked = i === sel; });
+  document.querySelectorAll('#seg input').forEach((el, i) => { el.checked = i === sel; }); $('fees').checked = fees;
   $('rHour').max = HOURS.length - 1; $('rHour').value = hi; $('oHour').textContent = hourRange(HOURS[hi]) + ' UTC';
   ['rHour', 'prev', 'next'].forEach((id) => { $(id).hidden = !many; }); $('hourNote').hidden = many;
   $('prev').disabled = hi === 0; $('next').disabled = latest; $('latest').hidden = latest;
@@ -451,7 +455,7 @@ function draw() {
   $('status').innerHTML = (kind === 'perp' ? `<span><i class="dot" style="background:${C.cex}"></i>Futures exchange</span>`
     : `<span><i class="dot" style="background:${C.monad}"></i>Monad order book</span><span><i class="dot" style="background:${C.cex}"></i>Centralized exchange</span>`) +
     `<span><i></i>${vs.length} of ${ALL.length} venues recorded${cov < .95 ? ` for ${share(cov)} of this hour` : ' this hour'}</span>` +
-    '<span class="grow"></span><span>Cost is the average of buying and selling within 2% of the best price, before fees. Recorded with monte on one laptop.</span>';
+    `<span class="grow"></span><span>Cost is the average of buying and selling within 2% of the best price, ${fees ? 'plus the taker fee' : 'before fees'}. Recorded with monte on one laptop.</span>`;
   paint();
 }
 
@@ -461,6 +465,7 @@ $('tab-curve').addEventListener('click', () => setView('curve'));
 $('tab-hist').addEventListener('click', () => setView('hist'));
 $('tab-depth').addEventListener('click', () => setView('depth'));
 $('seg').addEventListener('change', (e) => { sel = +e.target.value; draw(); });
+$('fees').addEventListener('change', (e) => { fees = e.target.checked; draw(); });
 $('mkt').addEventListener('change', (e) => { setKind(e.target.value, hi === HOURS.length - 1 ? null : HOURS[hi]); hot = hov = null; $('tip').hidden = true; draw(); });
 $('rHour').addEventListener('input', (e) => setHour(+e.target.value));
 $('prev').addEventListener('click', () => setHour(hi - 1));
@@ -489,7 +494,8 @@ function showTip(h) {
       (b == null ? `<em style="grid-column:3/6">${why(hr, i)}</em>` : `<b>${money(SIZES[i] * b / 10000)}</b><em>${bps(b)}</em><em>${z ? share(z[3]) : ''}</em>`) + '</div>'; };
   // buying and selling apart, and the worst sampled moment, for the venue under the pointer
   const sides = (v, hr, i) => { const z = xs(hr, i), d = (x) => money(SIZES[i] * x / 10000); if (!z) return '';
-    return (z[0] != null ? k(`${esc(v.name)}, to buy`, d(z[0])) : '') + (z[1] != null ? k(`${esc(v.name)}, to sell`, d(z[1])) : '') + (z[2] != null ? k('Worst moment', d(z[2] / 2)) : ''); };
+    const f = fee(hr);
+    return (z[0] != null ? k(`${esc(v.name)}, to buy`, d(z[0] + f)) : '') + (z[1] != null ? k(`${esc(v.name)}, to sell`, d(z[1] + f)) : '') + (z[2] != null ? k('Worst moment', d(z[2] / 2 + f)) : '') + (fees && hr.fee != null ? k('Of which fee', d(hr.fee)) : ''); };
   if (view === 'curve') {
     const rows = here().map((v) => ({ v, b: bp(at(v), h.i) })).sort((a, b) => (a.b ?? 1e9) - (b.b ?? 1e9));
     tip.innerHTML = `<h3>${size$(SIZES[h.i])} order</h3><div class="hd"><i></i><span></span><em>Cost</em><em>Of order</em><em>Fills</em></div>` +
@@ -519,7 +525,7 @@ cv.addEventListener('click', (e) => { const h = probe(e); if (!h) return; if (vi
 
 // the address keeps the view, so a link shows the same thing
 function save() {
-  const q = new URLSearchParams(); if (kind === 'perp') q.set('market', 'futures'); if (SIZES[sel] !== 10000) q.set('size', SIZES[sel]); if (hi !== HOURS.length - 1) q.set('hour', HOURS[hi].slice(0, 13)); if (view !== 'curve') q.set('view', view === 'hist' ? 'hours' : 'depth');
+  const q = new URLSearchParams(); if (kind === 'perp') q.set('market', 'futures'); if (fees) q.set('fees', '1'); if (SIZES[sel] !== 10000) q.set('size', SIZES[sel]); if (hi !== HOURS.length - 1) q.set('hour', HOURS[hi].slice(0, 13)); if (view !== 'curve') q.set('view', view === 'hist' ? 'hours' : 'depth');
   const h = q.toString(); if (h !== location.hash.slice(1)) history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
 }
 const say = (t, reload) => { $('main').hidden = true; $('msg').hidden = false; $('msgText').textContent = t; $('reload').hidden = !reload; };
@@ -530,7 +536,7 @@ function load(first) {
     const keepSize = first ? null : SIZES[sel], keepHour = first || hi === HOURS.length - 1 ? null : HOURS[hi];
     SIZES = d.sizes;
     const data = Object.fromEntries(d.markets.map((m) => [m.instrument, m]));
-    const hours = (m) => (m ? Object.fromEntries(m.hours.map((h) => [h.t, h])) : {});
+    const hours = (m) => (m ? Object.fromEntries(m.hours.map((h) => [h.t, Object.assign(h, { fee: (VENUES[m.instrument] || {}).fee })])) : {});
     // every venue the recorder follows is listed, with or without numbers yet
     EVERY = Object.entries(VENUES).map(([k, meta]) => ({ ...meta, byHour: hours(data[k]) }))
       .concat(d.markets.filter((m) => !VENUES[m.instrument]).map((m) => ({ name: m.instrument, perp: m.instrument.endsWith('P'), byHour: hours(m) })))
@@ -539,6 +545,7 @@ function load(first) {
     HOURS_OF = { spot: hoursOf(false), perp: hoursOf(true) };
     if (!HOURS_OF.spot.length && !HOURS_OF.perp.length) { if (first) say('No full hour has been recorded yet. The first numbers appear a couple of minutes after the recorder has run through one complete hour.', false); return; }
     const q = new URLSearchParams(first ? location.hash.slice(1) : '');
+    if (first) fees = q.get('fees') === '1';
     const wantKind = first ? (q.get('market') === 'futures' ? 'perp' : 'spot') : kind;
     const wantSize = keepSize ?? (+q.get('size') || 10000), wantHour = keepHour ?? (q.get('hour') ? HOURS_OF[wantKind].find((t) => t.startsWith(q.get('hour'))) : null);
     sel = Math.max(0, SIZES.indexOf(wantSize)); setKind(wantKind, wantHour);
