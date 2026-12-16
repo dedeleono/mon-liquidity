@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>MON liquidity: cost to trade MON on each exchange</title>
+<meta name="description" content="What it costs to trade MON on each exchange, hour by hour, measured from order books recorded with monte.">
+<style>
+:root{
+  color-scheme:dark;
+  /* surfaces */
+  --bg:#060708; --panel:#101214; --raised:#1B1E21; --line:#23272B; --line-soft:#16191C;
+  /* text */
+  --text:#F6F7F8; --text-2:#B6BCC3; --text-3:#8B929A;
+  /* yellow means Monad, and the one headline figure about Monad. Nothing else. */
+  --accent:#FFD02E; --on-accent:#060708; --on-accent-2:#3A3008;
+  /* comparison venues stay neutral; blue is for interaction only; orange flags a caveat */
+  --ref:#B6BCC3; --focus:#3D9FFF; --caveat:#FF7145;
+  /* type scale */
+  --t-xs:.75rem; --t-sm:.8125rem; --t-md:.875rem; --t-lg:1rem; --t-xl:1.25rem; --t-display:6rem;
+  --r-panel:10px; --r-control:8px;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scrollbar-color:var(--line) var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font:var(--t-sm)/1.45 -apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:var(--accent);color:var(--on-accent)}
+a{color:var(--text);text-decoration-thickness:from-font;text-underline-position:from-font;text-underline-offset:.15em}
+a:hover{color:var(--focus)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+h1,h2,p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+
+.app{max-width:65rem;margin-inline:auto;padding:16px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block-end:12px;border-block-end:1px solid var(--line)}
+.top h1{font-size:var(--t-lg);font-weight:650;letter-spacing:-.01em}
+.tag{margin-inline-start:auto;padding:4px 10px;border-radius:7px;background:var(--raised);color:var(--text-2);font-weight:600;font-size:var(--t-xs);white-space:nowrap}
+
+.bar{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-block-start:8px;padding:10px 12px;border-radius:var(--r-panel);background:var(--panel)}
+.asset{font-size:var(--t-xl);font-weight:650;letter-spacing:-.02em}
+.asset small{font-size:var(--t-md);font-weight:500;color:var(--text-2);letter-spacing:0;margin-inline-start:8px}
+.when{color:var(--text-2)}
+.sizes{display:flex;gap:2px;background:var(--raised);border-radius:var(--r-control);padding:3px;margin-inline-start:auto}
+.sizes button{min-height:36px;padding:0 12px;border:0;border-radius:5px;background:transparent;color:var(--text-2);font:600 var(--t-sm)/1 inherit;font-family:inherit;font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap}
+.sizes button:hover{color:var(--text)}
+.sizes button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+@media (pointer:coarse){.sizes button{min-height:44px}}
+@media (prefers-reduced-motion:no-preference){
+  .sizes button{transition:background-color .15s ease-out,color .15s ease-out,scale .15s ease-out}
+  .sizes button:active{scale:.96}
+}
+
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:8px;margin-block-start:8px}
+.panel{border-radius:var(--r-panel);background:var(--panel);min-width:0}
+.panel>header{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;padding:10px 12px;border-block-end:1px solid var(--line)}
+.panel h2{font-size:var(--t-sm);font-weight:600}
+.panel>header p{color:var(--text-2);margin-inline-start:auto;font-size:var(--t-xs)}
+.mt{margin-block-start:8px}
+
+.hero{border-radius:var(--r-panel);background:var(--accent);color:var(--on-accent);padding:14px 16px 16px;display:flex;flex-direction:column}
+.hero h2{font-size:var(--t-md);font-weight:600;text-wrap:balance}
+.hero .big{font-size:var(--t-display);line-height:.95;font-weight:700;letter-spacing:-.05em;margin:8px 0 12px -4px}
+.hero .track{height:12px;border-radius:4px;background:rgb(6 7 8 / .18);overflow:hidden;margin-block-start:auto}
+.hero .fill{height:12px;background:var(--on-accent)}
+.hero .ends{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;font-size:var(--t-sm);font-weight:600;margin-block-start:8px}
+.hero .ends span:last-child{color:var(--on-accent-2)}
+.hero.plain{background:var(--panel);color:var(--text)}
+.hero.plain .track{background:var(--raised)}
+.hero.plain .fill{background:var(--ref)}
+.hero.plain .ends span:last-child{color:var(--text-2)}
+
+.rank{list-style:none;margin:0;padding:8px 12px}
+.rank li{display:grid;grid-template-columns:6.5rem minmax(0,1fr) 4rem;gap:10px;align-items:center;min-height:30px}
+.rank .v small{color:var(--text-3);font-size:var(--t-xs);margin-inline-start:6px}
+.rank i{display:block;height:13px;border-radius:3px;min-width:3px;background:var(--ref)}
+.rank .m i{background:var(--accent)}
+.rank b{text-align:end;font-weight:600}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;padding:0 12px 12px;color:var(--text-2);font-size:var(--t-xs)}
+.sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:6px;background:var(--ref)}
+.sw.m{background:var(--accent)}
+
+.scroll{overflow-x:auto;scrollbar-color:var(--line) var(--panel)}
+table{width:100%;border-collapse:collapse}
+th{font-weight:500;color:var(--text-3);text-align:end;padding:0 10px;height:30px;white-space:nowrap;font-size:var(--t-xs)}
+td{text-align:end;padding:0 10px;height:32px;white-space:nowrap;border-block-start:1px solid var(--line-soft);color:var(--text-2)}
+tbody th{color:var(--text);font-weight:600;font-size:var(--t-sm);border-block-start:1px solid var(--line-soft);height:32px}
+th:first-child{text-align:start;padding-inline-start:12px;position:sticky;inset-inline-start:0;background:var(--panel)}
+th:nth-child(2),td:nth-child(2){text-align:start}
+td.on{color:var(--text);font-weight:650}
+thead th.on{color:var(--text)}
+.flag{margin-inline-start:8px;padding:1px 6px;border-radius:4px;border:1px solid var(--caveat);color:var(--caveat);font-size:var(--t-xs);font-weight:600}
+.notes{padding:10px 12px 12px;border-block-start:1px solid var(--line-soft);color:var(--text-2);font-size:var(--t-xs)}
+.notes p{max-width:75ch;text-wrap:pretty}
+.notes p+p{margin-block-start:4px}
+
+.chart{padding:12px 12px 4px}
+.chart svg{display:block;width:100%;height:170px}
+.axis{display:flex;justify-content:space-between;gap:12px;padding:0 12px 10px;color:var(--text-3);font-size:var(--t-xs)}
+.empty{padding:16px 12px;color:var(--text-2);max-width:65ch}
+
+.ask{padding:12px}
+.q{display:inline-block;max-width:100%;padding:8px 12px;border-radius:10px;background:var(--raised)}
+.a{margin-block-start:10px;font-size:var(--t-md);line-height:1.5;max-width:65ch}
+.a b{font-weight:650}
+.a small{display:block;color:var(--text-3);font-size:var(--t-xs);margin-block-start:4px}
+
+.state{margin-block-start:8px;padding:24px 16px;border-radius:var(--r-panel);background:var(--panel);color:var(--text-2);font-size:var(--t-md);max-width:none}
+.state p{max-width:60ch}
+.state button{margin-block-start:14px;min-height:36px;padding:0 14px;border:0;border-radius:var(--r-control);background:var(--text);color:var(--bg);font:600 var(--t-sm)/1 inherit;font-family:inherit;cursor:pointer}
+.skel{margin-block-start:8px;display:grid;gap:8px}
+.skel i{display:block;border-radius:var(--r-panel);background:var(--panel)}
+@media (prefers-reduced-motion:no-preference){.skel i{animation:pulse 1.4s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.55}}}
+
+.foot{margin-block-start:16px;padding-block-start:12px;border-block-start:1px solid var(--line);color:var(--text-3);font-size:var(--t-xs)}
+.foot p{max-width:75ch;text-wrap:pretty}
+.foot p+p{margin-block-start:6px}
+
+@media (max-width:44rem){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .sizes{margin-inline-start:0;width:100%}
+  .sizes button{flex:1;padding:0 6px}
+  .hero .big{font-size:4.5rem}
+  .panel>header p{margin-inline-start:0;width:100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>MON liquidity</h1>
+    <span class="tag">Proof of concept</span>
+  </header>
+
+  <main>
+    <div id="loading">
+      <p class="sr" role="status">Loading the latest numbers.</p>
+      <div class="skel" aria-hidden="true"><i style="height:62px"></i><i style="height:210px"></i><i style="height:270px"></i></div>
+    </div>
+    <div class="state" id="state" role="status" hidden>
+      <p id="stateText"></p>
+      <button type="button" id="reload" hidden>Reload the page</button>
+    </div>
+
+    <div id="main" hidden>
+      <div class="bar">
+        <span class="asset">MON<small id="price"></small></span>
+        <span class="when" id="when"></span>
+        <div class="sizes" role="group" aria-label="Order size" id="sizes"></div>
+      </div>
+
+      <div class="grid">
+        <section class="hero" id="hero" aria-labelledby="heroTitle">
+          <h2 id="heroTitle"></h2>
+          <p class="big" id="heroBig"></p>
+          <div class="track" aria-hidden="true"><div class="fill" id="heroFill"></div></div>
+          <div class="ends"><span id="heroL"></span><span id="heroR"></span></div>
+        </section>
+        <section class="panel" aria-labelledby="rankTitle">
+          <header><h2 id="rankTitle">Cheapest first</h2><p id="rankNote"></p></header>
+          <ol class="rank" id="rank"></ol>
+          <div class="legend"><span><i class="sw m"></i>Monad order book</span><span><i class="sw"></i>Centralized exchange</span></div>
+        </section>
+      </div>
+
+      <section class="panel mt" aria-labelledby="tableTitle">
+        <header><h2 id="tableTitle">All venues</h2><p>Cost of one order in dollars, averaged over the hour</p></header>
+        <div class="scroll" role="region" aria-labelledby="tableTitle" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Venue</th><th scope="col">Type</th><th scope="col">Spread</th><th scope="col" data-s="0">$100</th><th scope="col" data-s="1">$1,000</th><th scope="col" data-s="2">$10,000</th><th scope="col" data-s="3">$100,000</th><th scope="col">Traded</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="notes" id="notes"></div>
+      </section>
+
+      <section class="panel mt" aria-labelledby="histTitle">
+        <header><h2 id="histTitle">Cost over time</h2><p id="histNote"></p></header>
+        <div id="histBox">
+          <div class="chart"><svg id="chart" viewBox="0 0 1000 170" preserveAspectRatio="none" role="img"></svg></div>
+          <div class="axis"><span id="axisL"></span><span id="axisR"></span></div>
+        </div>
+        <p class="empty" id="histEmpty" hidden>One hour recorded so far. The line appears once a second hour is in, and grows from there.</p>
+      </section>
+
+      <section class="panel mt" aria-labelledby="askTitle">
+        <header><h2 id="askTitle">The same answer for AI agents</h2><p>Not available yet</p></header>
+        <div class="ask">
+          <p class="q" id="q"></p>
+          <p class="a" id="a"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <p>Order books are recorded with <a href="https://github.com/monad-xyz/monte">monte</a> on one laptop, so hours are missing whenever it sleeps. Cost is half the average buy-sell spread for that order size, before exchange fees.</p>
+    <p><a href="https://github.com/dedeleono/mon-liquidity">Source code on GitHub</a></p>
+  </footer>
+</div>
+
+<script>
+const VENUES = {
+  KURU2: { name: 'Kuru', monad: true, note: 'Its order book is still filling in. Orders placed before recording began are missing until they change, so its cost reads higher than it really is.' },
+  CRYSTAL: { name: 'Crystal', monad: true },
+  COINBASE: { name: 'Coinbase' }, KRAKEN: { name: 'Kraken' }, BINANCE: { name: 'Binance' }, BYBIT: { name: 'Bybit' }, OKX: { name: 'OKX' },
+};
+const TYPE = (v) => (v.monad ? 'Monad order book' : 'Centralized exchange');
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (v) => '$' + (v < 100 ? v.toFixed(2) : Math.round(v).toLocaleString('en-US'));
+const size$ = (s) => '$' + s.toLocaleString('en-US');
+const pct = (bp) => (bp / 100).toFixed(2) + '%';
+const big$ = (v) => (v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? '$' + Math.round(v / 1e3) + 'k' : '$' + Math.round(v));
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const day = (t) => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const hm = (t) => new Date(t).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+const hourRange = (t) => `${day(t)}, ${hm(t)}–${hm(Date.parse(t) + 36e5)} UTC`;
+let SIZES = [], V = [], STALE = [], sel = 2, latest = null;
+
+// monte measures the full buy-sell spread for a size; one order pays half of it
+const bpOne = (h, i) => (h && h.spread[i] != null ? h.spread[i] / 2 : null);
+const costAt = (h, i) => { const bp = bpOne(h, i); return bp == null ? null : SIZES[i] * bp / 10000; };
+const cost = (v, i) => costAt(v.last, i);
+const ranked = (i) => V.filter((v) => cost(v, i) != null).sort((a, b) => cost(a, i) - cost(b, i));
+const times = (a, b) => { const r = a / b; return (r >= 10 ? Math.round(r) : r.toFixed(1)) + '×'; };
+
+function history(a, b) {
+  const W = 1000, H = 170, pad = 10;
+  const series = [a, b].filter(Boolean).map((v) => ({ v, pts: v.hours.map((h) => [Date.parse(h.t), costAt(h, sel)]).filter((p) => p[1] != null) }));
+  const all = series.flatMap((s) => s.pts), ok = series.some((s) => s.pts.length >= 2);
+  $('histBox').hidden = !ok; $('histEmpty').hidden = ok;
+  if (!ok) { $('histNote').textContent = ''; return; }
+  const t0 = Math.min(...all.map((p) => p[0])), t1 = Math.max(...all.map((p) => p[0])), hi = Math.max(...all.map((p) => p[1])) * 1.1;
+  const x = (t) => pad + (t - t0) / Math.max(1, t1 - t0) * (W - 2 * pad), y = (v) => H - pad - v / hi * (H - 2 * pad);
+  let g = '';
+  for (let i = 1; i < 4; i++) g += `<line x1="0" x2="${W}" y1="${H * i / 4}" y2="${H * i / 4}" stroke="${css('--line-soft')}" stroke-width="1"/>`;
+  series.forEach((s) => { g += `<path d="${s.pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${css(s.v.monad ? '--accent' : '--ref')}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`; });
+  $('chart').innerHTML = g;
+  const desc = series.map((s) => { const c = s.pts.map((p) => p[1]); return `${s.v.name} between ${money(Math.min(...c))} and ${money(Math.max(...c))}`; }).join('; ');
+  $('chart').setAttribute('aria-label', `Cost of a ${size$(SIZES[sel])} order per hour. ${desc}.`);
+  $('histNote').innerHTML = series.map((s) => `<i class="sw${s.v.monad ? ' m' : ''}"></i>${esc(s.v.name)}`).join('&emsp;') + `&emsp;${size$(SIZES[sel])} order, top of chart ${money(hi)}`;
+  $('axisL').textContent = `${day(t0)}, ${hm(t0)} UTC`; $('axisR').textContent = `${day(t1)}, ${hm(t1)} UTC`;
+}
+
+function draw() {
+  const s = SIZES[sel], list = ranked(sel), monad = list.filter((v) => v.monad), rest = list.filter((v) => !v.monad);
+  const main = monad[0] || list[0], other = monad[0] ? rest[0] : list[1];
+  document.querySelectorAll('#sizes button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === sel)));
+
+  $('hero').classList.toggle('plain', !monad[0]);
+  if (!main) {
+    $('heroTitle').textContent = `No venue could fill a ${size$(s)} order`; $('heroBig').textContent = 'None';
+    $('heroFill').style.width = '0%'; $('heroL').textContent = 'Try a smaller size.'; $('heroR').textContent = '';
+  } else {
+    $('heroTitle').textContent = monad[0] ? `Cost to trade ${size$(s)} of MON on Monad` : `Cheapest place to trade ${size$(s)} of MON`;
+    $('heroBig').textContent = money(cost(main, sel));
+    $('heroL').textContent = `${main.name}, ${pct(bpOne(main.last, sel))} of the order`;
+    if (!other) { $('heroFill').style.width = '100%'; $('heroR').textContent = ''; }
+    else {
+      const a = cost(main, sel), b = cost(other, sel);
+      $('heroFill').style.width = Math.max(3, Math.min(100, b / a * 100)) + '%';
+      $('heroR').textContent = monad[0]
+        ? `${other.name}: ${money(b)}` + (b < a ? `, ${times(a, b)} cheaper` : b > a ? `, ${times(b, a)} dearer` : '')
+        : `Next: ${other.name}, ${money(b)}`;
+    }
+  }
+
+  const max = Math.max(...list.map((v) => cost(v, sel)), 0);
+  $('rankNote').textContent = `${size$(s)} order`;
+  $('rank').innerHTML = list.map((v) => `<li class="${v.monad ? 'm' : ''}"><span class="v">${esc(v.name)}${v.monad ? '<small>Monad</small>' : ''}</span><span><i style="width:${cost(v, sel) / max * 100}%"></i></span><b>${money(cost(v, sel))}</b></li>`).join('')
+    || `<li><span style="grid-column:1/-1;color:var(--text-2)">No venue could fill a ${size$(s)} order this hour.</span></li>`;
+
+  const cell = (v, i) => { const c = cost(v, i); return `<td class="${i === sel ? 'on' : ''}">${c == null ? 'Too thin' : money(c)}</td>`; };
+  $('rows').innerHTML = V.map((v) => `<tr><th scope="row"><i class="sw${v.monad ? ' m' : ''}"></i>${esc(v.name)}${v.note ? '<span class="flag">Partial</span>' : ''}</th><td>${TYPE(v)}</td><td>${v.last.gap == null ? 'None' : pct(v.last.gap)}</td>` +
+    SIZES.map((x, i) => cell(v, i)).join('') + `<td>${v.last.notional ? big$(v.last.notional) : '$0'}</td></tr>`).join('') +
+    STALE.map((v) => `<tr><th scope="row"><i class="sw${v.monad ? ' m' : ''}"></i>${esc(v.name)}</th><td>${TYPE(v)}</td><td colspan="${SIZES.length + 2}" style="text-align:start">No recording this hour</td></tr>`).join('');
+  document.querySelectorAll('thead th[data-s]').forEach((th) => th.classList.toggle('on', +th.dataset.s === sel));
+  const notes = (V.some((v) => v.monad) ? [] : ['No Monad venue has a finished hour yet. Kuru and Crystal appear after their first complete recorded hour.']).concat(['Too thin: not enough resting orders on that venue to fill the size.', 'Spread: the gap between the best buy and best sell price.'])
+    .concat(V.filter((v) => v.note).map((v) => `${v.name}, partial: ${v.note}`));
+  $('notes').innerHTML = notes.map((n) => `<p>${esc(n)}</p>`).join('');
+
+  $('q').textContent = `Where is it cheapest to trade ${size$(s)} of MON?`;
+  $('a').innerHTML = !list[0] ? `No venue had enough orders to fill ${size$(s)} in the last recorded hour.` :
+    `Cheapest overall: <b>${esc(list[0].name)}</b>, about ${money(cost(list[0], sel))} (${pct(bpOne(list[0].last, sel))}).` +
+    (monad[0] ? ` Cheapest on Monad: <b>${esc(monad[0].name)}</b>, about ${money(cost(monad[0], sel))} (${pct(bpOne(monad[0].last, sel))}).` : '') +
+    `<small>Hourly average for ${esc(hourRange(latest))}, from recorded order books</small>`;
+  history(main, other);
+}
+
+function show(text, reload) {
+  $('loading').hidden = true; $('main').hidden = true; $('state').hidden = false;
+  $('stateText').textContent = text; $('reload').hidden = !reload;
+}
+$('reload').addEventListener('click', () => location.reload());
+$('sizes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; sel = +b.dataset.i; draw(); });
+
+fetch('/api/stats').then((r) => r.json()).then((d) => {
+  if (d.error) throw new Error(d.error);
+  SIZES = d.sizes; latest = d.latestHour;
+  const all = d.markets.map((m) => ({ ...(VENUES[m.instrument.split('.')[0]] || { name: m.instrument }), hours: m.hours, last: m.hours.find((h) => h.t === latest) }));
+  V = all.filter((v) => v.last); STALE = all.filter((v) => !v.last);
+  if (!V.length) { show('No full hour has been recorded yet. The first numbers appear a couple of minutes after the recorder has run through one complete hour.', false); return; }
+  $('sizes').innerHTML = SIZES.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${i === sel}">${size$(x)}</button>`).join('');
+  $('when').textContent = hourRange(latest);
+  const px = V.map((v) => v.last.price).filter((p) => p != null).sort((a, b) => a - b);
+  $('price').textContent = px.length ? '$' + px[Math.floor(px.length / 2)].toFixed(5) : '';
+  $('loading').hidden = true; $('main').hidden = false; draw();
+}).catch(() => show('Unable to load the numbers. Check your connection, then reload.', true));
+</script>
+</body>
+</html>

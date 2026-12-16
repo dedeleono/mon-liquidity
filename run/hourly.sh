@@ -1,0 +1,65 @@
+#!/bin/bash
+# Turn the recordings into hourly numbers with monte's own stats script and load
+# them into the database the web page reads.
+#
+# Monte's script is built to run on a finished day. To run it on today:
+#   - it only sees recording files that are closed (the open one is still being written),
+#   - only hours that are over, and that had market updates, are loaded.
+set -u
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+MONTE="$ROOT/monte"; OUT="$ROOT/out"; CLOSED="$OUT/closed"
+INSTRUMENTS="COINBASE.MONUSD KRAKEN.MONUSD BINANCE.MONUSDT BYBIT.MONUSDT OKX.MONUSDT KURU2.MONUSDC CRYSTAL.MONUSDC"
+mkdir -p "$OUT"
+
+# the database address stays in web/.env.local (never printed, never committed)
+MARKET_STATS_DATABASE_URL="$(python3 -I - "$ROOT/web/.env.local" <<'EOF'
+import sys
+for line in open(sys.argv[1]):
+    k, _, v = line.strip().partition("=")
+    if k == "DATABASE_URL_UNPOOLED":
+        print(v.strip().strip('"'))
+EOF
+)"
+[ -n "$MARKET_STATS_DATABASE_URL" ] || { echo "no database address in web/.env.local" >&2; exit 1; }
+export MARKET_STATS_DATABASE_URL
+
+# closed recording files only, as hard links (no extra disk)
+rm -rf "$CLOSED"; mkdir -p "$CLOSED"
+(cd "$ROOT/data/market_data" && find . -type f -name '*_*.avro' | while read -r f; do
+  mkdir -p "$CLOSED/$(dirname "$f")"; ln "$f" "$CLOSED/$f"; done)
+
+days="$(date -u +%Y-%m-%d)"
+[ "$(date -u +%H)" = "00" ] && days="$(date -u -v-1d +%Y-%m-%d) $days"   # finish yesterday's last hour
+
+args=(); for i in $INSTRUMENTS; do args+=(--instrument "$i"); done
+cd "$MONTE" || exit 1
+for day in $days; do
+  raw="$OUT/stats-$day.raw.csv"; csv="$OUT/stats-$day.csv"
+  # exits 1 when an hour without recordings was skipped: expected here
+  PYTHONPATH=src python3 scripts/market_data/hourly_market_stats.py --date "$day" --colo poc --keep-going --jobs 2 \
+    --market-data-root "$CLOSED" --signal-sampling-binary "$ROOT/bin/signal_sampling" "${args[@]}" \
+    --format csv --output "$raw" >/dev/null 2>"$OUT/stats-$day.err"
+  [ -s "$raw" ] || { echo "$(date -u +%FT%TZ) $day: no numbers produced"; continue; }
+  rows="$(python3 -I - "$raw" "$csv" <<'EOF'
+import csv, sys
+from datetime import datetime, timedelta, timezone
+now = datetime.now(timezone.utc)
+src = list(csv.DictReader(open(sys.argv[1], newline="")))
+keep = []
+for r in src:
+    end = datetime.fromisoformat(r["date"]).replace(tzinfo=timezone.utc) + timedelta(hours=int(r["hour"]) + 1)
+    if end <= now and int(r["update_count"] or 0) > 0:
+        keep.append(r)
+if keep:
+    w = csv.DictWriter(open(sys.argv[2], "w", newline=""), fieldnames=list(src[0].keys()))
+    w.writeheader(); w.writerows(keep)
+print(len(keep))
+EOF
+)"
+  if [ "$rows" -gt 0 ]; then
+    PYTHONPATH=src python3 scripts/market_data/hourly_market_stats_db.py upsert --csv "$csv" --table-name hourly_market_stats >/dev/null \
+      && echo "$(date -u +%FT%TZ) $day: loaded $rows hourly rows" || echo "$(date -u +%FT%TZ) $day: database load FAILED"
+  else
+    echo "$(date -u +%FT%TZ) $day: no finished hour with data yet"
+  fi
+done
