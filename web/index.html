@@ -283,7 +283,7 @@ const hm = (t) => new Date(t).toLocaleString('en-GB', { hour: '2-digit', minute:
 const hourRange = (t) => `${day(t)}, ${hm(t)}–${hm(Date.parse(t) + 36e5)}`;
 const color = (v) => (v.monad ? C.monad : C.cex);
 
-let SIZES = [], ALL = [], HOURS = [], kind = 'spot', fees = false, EVERY = [], HOURS_OF = { spot: [], perp: [] }, sel = 2, hi = 0, view = 'curve', hitSize = [], hitHour = null, hitDepth = null, geo = null;
+let SIZES = [], ALL = [], HOURS = [], kind = 'spot', fees = false, EVERY = [], HOURS_OF = { spot: [], perp: [] }, sel = 2, hi = 0, view = 'curve', hitSize = [], hitHour = null, hitDepth = null, geo = null, HOME = 0;
 let hot = null, hov = null; // venue and size the pointer is on
 const at = (v) => v.byHour[HOURS[hi]];
 const FILL = 0.5; // a size counts as fillable when it fits within 2% of the best price at least half the time
@@ -300,8 +300,12 @@ const depth = (h) => (h && h.x && h.x.bid != null ? h.x.bid + h.x.ask : null);
 const cost = (v, i) => { const b = bp(at(v), i); return b == null ? null : SIZES[i] * b / 10000; };
 const here = () => ALL.filter((v) => at(v));
 // spot or futures: the venues and hours of one kind. Keeps the hour when the other kind has it too.
+// the hour the page opens on: the newest one that at least half the venues have numbers for,
+// so a stretch where only some recorders ran does not become the front page
+function home() { const n = HOURS.map((t) => ALL.filter((v) => v.byHour[t]).length), need = Math.max(...n, 0) / 2;
+  for (let i = HOURS.length - 1; i >= 0; i--) if (n[i] >= need) return i; return Math.max(0, HOURS.length - 1); }
 function setKind(k, t) { kind = HOURS_OF[k].length ? k : HOURS_OF.spot.length ? 'spot' : 'perp';
-  ALL = EVERY.filter((v) => !!v.perp === (kind === 'perp')); HOURS = HOURS_OF[kind]; hi = t && HOURS.includes(t) ? HOURS.indexOf(t) : HOURS.length - 1;
+  ALL = EVERY.filter((v) => !!v.perp === (kind === 'perp')); HOURS = HOURS_OF[kind]; HOME = home(); hi = t && HOURS.includes(t) ? HOURS.indexOf(t) : HOME;
   $('mkt').hidden = !(HOURS_OF.spot.length && HOURS_OF.perp.length); document.querySelectorAll('#mkt input').forEach((el) => { el.checked = el.value === kind; }); }
 const ranked = (i) => here().filter((v) => cost(v, i) != null).sort((a, b) => cost(a, i) - cost(b, i));
 
@@ -428,7 +432,7 @@ function draw() {
     stat('Depth within 2%', deep.length ? big$(deep.reduce((a, b) => a + b, 0)) : 'n/a', null, 2) +
     stat('Traded this hour', big$(vs.reduce((a, v) => a + (at(v).notional || 0), 0)), null, true);
   // controls and status
-  const many = HOURS.length > 1, latest = hi === HOURS.length - 1;
+  const many = HOURS.length > 1, latest = hi === HOME;
   document.querySelectorAll('#seg input').forEach((el, i) => { el.checked = i === sel; }); $('fees').checked = fees;
   $('rHour').max = HOURS.length - 1; $('rHour').value = hi; $('oHour').textContent = hourRange(HOURS[hi]) + ' UTC';
   ['rHour', 'prev', 'next'].forEach((id) => { $(id).hidden = !many; }); $('hourNote').hidden = many;
@@ -460,11 +464,11 @@ $('tab-hist').addEventListener('click', () => setView('hist'));
 $('tab-depth').addEventListener('click', () => setView('depth'));
 $('seg').addEventListener('change', (e) => { sel = +e.target.value; draw(); });
 $('fees').addEventListener('change', (e) => { fees = e.target.checked; draw(); });
-$('mkt').addEventListener('change', (e) => { setKind(e.target.value, hi === HOURS.length - 1 ? null : HOURS[hi]); hot = hov = null; $('tip').hidden = true; draw(); });
+$('mkt').addEventListener('change', (e) => { setKind(e.target.value, hi === HOME ? null : HOURS[hi]); hot = hov = null; $('tip').hidden = true; draw(); });
 $('rHour').addEventListener('input', (e) => setHour(+e.target.value));
 $('prev').addEventListener('click', () => setHour(hi - 1));
 $('next').addEventListener('click', () => setHour(hi + 1));
-$('latest').addEventListener('click', () => setHour(HOURS.length - 1));
+$('latest').addEventListener('click', () => setHour(HOME));
 $('reload').addEventListener('click', () => location.reload());
 
 // what is under the pointer: nearest size and venue on the curve, one cell on the hour grid
@@ -519,7 +523,7 @@ cv.addEventListener('click', (e) => { const h = probe(e); if (!h) return; if (vi
 
 // the address keeps the view, so a link shows the same thing
 function save() {
-  const q = new URLSearchParams(); if (kind === 'perp') q.set('market', 'futures'); if (fees) q.set('fees', '1'); if (SIZES[sel] !== 10000) q.set('size', SIZES[sel]); if (hi !== HOURS.length - 1) q.set('hour', HOURS[hi].slice(0, 13)); if (view !== 'curve') q.set('view', view === 'hist' ? 'hours' : 'depth');
+  const q = new URLSearchParams(); if (kind === 'perp') q.set('market', 'futures'); if (fees) q.set('fees', '1'); if (SIZES[sel] !== 10000) q.set('size', SIZES[sel]); if (hi !== HOME) q.set('hour', HOURS[hi].slice(0, 13)); if (view !== 'curve') q.set('view', view === 'hist' ? 'hours' : 'depth');
   const h = q.toString(); if (h !== location.hash.slice(1)) history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
 }
 const say = (t, reload) => { $('main').hidden = true; $('msg').hidden = false; $('msgText').textContent = t; $('reload').hidden = !reload; };
@@ -527,7 +531,7 @@ const say = (t, reload) => { $('main').hidden = true; $('msg').hidden = false; $
 function load(first) {
   return fetch('/api/stats').then((r) => r.json()).then((d) => {
     if (d.error) throw new Error(d.error);
-    const keepSize = first ? null : SIZES[sel], keepHour = first || hi === HOURS.length - 1 ? null : HOURS[hi];
+    const keepSize = first ? null : SIZES[sel], keepHour = first || hi === HOME ? null : HOURS[hi];
     SIZES = d.sizes; VENUES = d.venues || VENUES;
     const data = Object.fromEntries(d.markets.map((m) => [m.instrument, m]));
     const hours = (m) => (m ? Object.fromEntries(m.hours.map((h) => [h.t, Object.assign(h, { fee: (VENUES[m.instrument] || {}).fee })])) : {});
