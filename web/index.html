@@ -82,9 +82,6 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .stat p:first-child{font-size:12.5px;color:var(--text-2)}
 .stat p:last-child{font-size:34px;font-weight:650;letter-spacing:-.035em;line-height:1.15}
 .stat.s p:last-child{font-size:20px}
-.read{max-width:118ch;padding:0 18px 12px;color:var(--text-2);font-size:13.5px;line-height:1.5}
-.read b{color:var(--text);font-weight:600}
-.box .read{padding:12px 16px 4px}
 .plot{flex:1;min-height:320px;border-top:1px solid var(--line);position:relative;cursor:pointer;overflow:hidden}
 .plot canvas{position:absolute;inset:0}
 .ctl{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;min-height:54px;padding:8px 18px;border-top:1px solid var(--line)}
@@ -126,7 +123,7 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 .tip .hd em{font-size:11.5px}
 .list .row:hover{background:var(--line-soft)}
 .bars div:hover span:first-child{color:var(--text)}
-/* how to read this */
+/* tour button, method panel */
 .help{border:0;color:var(--text)}
 .help:hover{background:var(--line)}
 .price{font-size:15px;color:var(--text-2)}
@@ -137,6 +134,30 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 .how h3{margin:16px 0 2px;font:inherit;font-weight:650;color:var(--text)}
 .how .now{padding:10px 12px;border-radius:8px;background:var(--raised);color:var(--text)}
 .how a{text-underline-offset:2px}
+/* walkthrough (driver.js) in the site's own look */
+.driver-popover.tour{width:340px;max-width:calc(100vw - 24px);padding:16px 16px 14px;border:1px solid var(--line);border-radius:12px;background:var(--raised);color:var(--text-2);font-family:var(--font);box-shadow:0 18px 50px rgb(0 0 0 / .55)}
+.driver-popover.tour .driver-popover-title{padding-right:26px;color:var(--text);font-size:16px;font-weight:650;letter-spacing:-.01em;line-height:1.3}
+.driver-popover.tour .driver-popover-description{margin-top:6px;font-size:13.5px;line-height:1.5}
+.driver-popover.tour .driver-popover-description b{color:var(--text);font-weight:600}
+.driver-popover.tour .driver-popover-description span{display:block;margin-top:6px}
+.driver-popover.tour .driver-popover-close-btn{top:8px;right:8px;width:28px;height:28px;border-radius:6px;color:var(--text-3);font-size:20px;line-height:28px}
+.driver-popover.tour .driver-popover-close-btn:hover,.driver-popover.tour .driver-popover-close-btn:focus-visible{background:var(--line);color:var(--text)}
+.driver-popover.tour .driver-popover-footer{margin-top:14px}
+.driver-popover.tour .driver-popover-progress-text{color:var(--text-3);font-size:12.5px;font-variant-numeric:tabular-nums}
+.driver-popover.tour .driver-popover-footer-btn{height:32px;padding:0 13px;border:0;border-radius:8px;background:var(--line);color:var(--text);font-size:13px;font-weight:600;line-height:32px;text-shadow:none}
+.driver-popover.tour .driver-popover-footer-btn:hover,.driver-popover.tour .driver-popover-footer-btn:focus-visible{background:#383650}
+.driver-popover.tour .driver-popover-next-btn{background:var(--text);color:var(--ink)}
+.driver-popover.tour .driver-popover-next-btn:hover,.driver-popover.tour .driver-popover-next-btn:focus-visible{background:#fff}
+.driver-popover.tour .driver-popover-footer-btn:focus-visible,.driver-popover.tour .driver-popover-close-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.driver-popover.tour .driver-popover-navigation-btns button+button{margin-inline-start:6px}
+.driver-popover.tour .driver-popover-arrow{border-width:6px;border-color:var(--raised)}
+.driver-popover.tour .driver-popover-arrow-side-left{border-top-color:#0000;border-bottom-color:#0000;border-right-color:#0000}
+.driver-popover.tour .driver-popover-arrow-side-right{border-top-color:#0000;border-bottom-color:#0000;border-left-color:#0000}
+.driver-popover.tour .driver-popover-arrow-side-top{border-bottom-color:#0000;border-left-color:#0000;border-right-color:#0000}
+.driver-popover.tour .driver-popover-arrow-side-bottom{border-top-color:#0000;border-left-color:#0000;border-right-color:#0000}
+.driver-popover.tour.slim{width:292px}
+.driver-popover.tour .more{display:block;margin-top:10px;padding:0;border:0;background:none;color:var(--text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#tour svg{flex:none;opacity:.8}
 /* status bar */
 .status{min-height:26px;flex:none;display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;padding:4px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--text-3)}
 .status span{display:flex;align-items:center;gap:6px}
@@ -149,6 +170,7 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 /* pages beside the scoreboard: Data and Use with AI. Same shell, same panels. */
 body:not([data-page=board]) .sub .b{display:none}
 body:not([data-page=board]) .sub .cta{margin-left:auto}
+body[data-page=ai] #tour{display:none}
 body[data-page=board] .lede{display:none}
 .lede{color:var(--text-2);font-size:13px}
 .sub .title:focus{outline:0}
@@ -328,7 +350,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
       <label><input type="radio" name="mkt" value="perp"><span>Futures</span></label>
     </div>
     <span class="chip b" id="chip">Spot</span>
-    <button type="button" class="chip help b" popovertarget="how">How to read this</button>
+    <button type="button" class="chip help" id="tour"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.6v8.8a.5.5 0 0 0 .77.42l6.6-4.4a.5.5 0 0 0 0-.84l-6.6-4.4A.5.5 0 0 0 3 1.6Z"/></svg>Take the tour</button>
     <span class="grow b"></span>
     <div class="tabs b" role="tablist" aria-label="View">
       <button type="button" role="tab" id="tab-curve" aria-selected="true" aria-controls="plot">Cost by size</button>
@@ -354,14 +376,13 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
         <div class="bars" id="bars"></div>
       </section>
       <section class="box" aria-labelledby="listTitle">
-        <header><h2 id="listTitle"></h2><span class="cols"><span title="The gap between the best buy and the best sell price, in basis points. 1 bp is 0.01%.">Spread, bps</span><span title="Dollars of orders waiting within 2% of the best price">Depth 2%</span><span title="Dollars traded in this hour">Traded</span></span></header>
+        <header><h2 id="listTitle"></h2><span class="cols"><span>Spread, bps</span><span>Depth 2%</span><span>Traded</span></span></header>
         <div class="list"><div id="list"></div><div class="fine" id="fine"></div></div>
       </section>
     </div>
 
     <section class="stage" aria-label="Cost chart">
       <div class="stats" id="stats"></div>
-      <p class="read" id="read"></p>
       <div class="plot" id="plot" role="tabpanel"><canvas id="cv" role="img"></canvas><div class="tip" id="tip" hidden></div></div>
       <table class="sr" id="srTable"></table>
       <div class="ctl">
@@ -405,7 +426,6 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
     <div class="col">
       <section class="box" aria-labelledby="dCovT">
         <header><h2 id="dCovT">What is recorded</h2><span class="hint" id="covSpan"></span></header>
-        <p class="read"><b>How to read it.</b> Each row is an exchange and each block is one hour. A coloured block means that hour was recorded, a faint one means only part of it was, and a dark one means it was missed. Purple rows are on Monad.</p>
         <div class="cov" id="cov" role="table" aria-labelledby="dCovT"></div>
         <div class="fine" id="covFine"></div>
       </section>
@@ -459,7 +479,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 </div>
 
 <div class="how" id="how" popover>
-  <header><h2>How to read this</h2><button type="button" class="latest" popovertarget="how" popovertargetaction="hide">Close</button></header>
+  <header><h2>How it is measured</h2><button type="button" class="latest" popovertarget="how" popovertargetaction="hide">Close</button></header>
   <p class="now" id="howNow"></p>
   <h3>What the cost is</h3>
   <p>To buy or sell MON straight away you pay a little worse than the middle price. That difference is the cost shown here. It is given in dollars and in basis points (bps): 1 bp is 0.01% of the order. Bigger orders reach deeper into the order book, so they cost more. Exchange fees are left out until you switch on "With fees". That adds each venue's taker fee for a new account with no discounts, as monte lists them. Bigger accounts pay less, so treat it as the top of the range.</p>
@@ -642,12 +662,6 @@ function draw() {
     '<span class="grow"></span>' +
     stat('Depth within 2%', deep.length ? big$(deep.reduce((a, b) => a + b, 0)) : 'n/a', null, 2) +
     stat('Traded this hour', big$(vs.reduce((a, v) => a + (at(v).notional || 0), 0)), null, true);
-  // one plain sentence on how to read the view that is open
-  $('read').innerHTML = view === 'curve'
-    ? '<b>How to read it.</b> Cost is what you lose by trading right away instead of at the middle price. Each line is one exchange: left is a small order, right is a big one, and higher means it costs more. The lowest line is the cheapest place for that size. A line ends where the exchange runs out of orders close to the price.'
-    : view === 'depth'
-      ? '<b>How to read it.</b> This is how much money is waiting to trade close to the current price on each exchange. Left of the middle are buyers waiting, which is how much you could sell. Right are sellers waiting, which is how much you could buy. A longer bar means a bigger trade fits before the price moves against you.'
-      : `<b>How to read it.</b> One row per exchange, one square per hour. Each square is what a ${size$(s)} order cost in that hour: brighter cost more, dark means it was not recorded or the order was too big to fill there. Click a square to open that hour.`;
   // controls and status
   const many = HOURS.length > 1, latest = hi === HOME;
   document.querySelectorAll('#seg input').forEach((el, i) => { el.checked = i === sel; }); $('fees').checked = fees;
@@ -739,6 +753,53 @@ cv.addEventListener('click', (e) => { const h = probe(e); if (!h) return; if (vi
 });
 
 // the address keeps the view, so a link shows the same thing
+// ---- walkthrough: one stop per part of the page, saying what it is. driver.js, fetched on first use ----
+let lib = null, tour = null;
+const loadTour = () => lib || (lib = new Promise((ok, no) => {
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/vendor/driver.css'; document.head.append(l);
+  const j = document.createElement('script'); j.src = '/vendor/driver.js'; j.onload = ok; j.onerror = () => { lib = null; no(); }; document.head.append(j); }));
+const stop = (element, title, description, more = {}) => ({ element, ...more, popover: { title, description, ...more.popover } });
+// a big part keeps its note beside it, over the rail, so the part itself stays in view
+const beside = () => (innerWidth > 1100 ? { popover: { side: 'left', align: 'start', popoverClass: 'tour slim' } } : {});
+function boardStops(back) {
+  const s = size$(SIZES[sel]), list = ranked(sel), cheap = list[0], m = list.find((v) => v.monad);
+  const open = (v, side) => ({ onHighlightStarted: () => { if (view !== v) setView(v); }, ...(side ? beside() : {}) });
+  return [
+    !$('mkt').hidden && stop('#mkt', 'Spot or futures', 'Spot is buying or selling the real token. Futures are contracts that follow its price, so you never hold the token. The whole page switches with this.'),
+    stop('#chip', 'The hour you are looking at', 'Every number on the page was measured during this one hour. A new hour is added every hour, a couple of minutes after it ends.'),
+    stop('#main .hero', 'The headline number', (m
+      ? `What you lose by trading ${s} of MON right away on Monad. Right now that is ${money(cost(m, sel))} on ${esc(m.name)}.`
+      : `What you lose by trading ${s} of MON right away on the cheapest exchange.${cheap ? ` Right now that is ${money(cost(cheap, sel))} on ${esc(cheap.name)}.` : ''}`) +
+      '<span>You lose it because buying straight away means paying a little above the going price, and selling means getting a little below it.</span><span>The bar underneath sets it against another exchange.</span>'),
+    stop('section[aria-labelledby=barsTitle]', 'Cheapest first', `The same ${s} trade on every exchange, cheapest at the top. An exchange is left out when it does not have enough orders to take a trade that big.`),
+    stop('section[aria-labelledby=listTitle]', 'Every exchange we record', 'Purple is an exchange on Monad. Grey is a big outside exchange.<span><b>Spread</b> is the gap between the best price to buy at and the best price to sell at. Smaller is better. It is counted in bps: 100 bps is 1%.</span><span><b>Depth 2%</b> is how much money is waiting to trade close to the current price. More is better.</span><span><b>Traded</b> is how much changed hands in this hour.</span>'),
+    stop('#stats', 'The hour in a few numbers', 'The same trade summed up: the cheapest place, how the others compare, and how many exchanges can take a trade this big at all.<span>On the right: all the money waiting near the price and all the trading this hour, added up over every exchange.</span>'),
+    stop('.sub .tabs', 'Three ways to look at it', 'The big chart can show three things. The next three stops open them one by one.'),
+    stop('#plot', 'Cost by size', 'Each line is one exchange. Going right, the trade gets bigger. Going up, it costs more, counted in bps: 100 bps is 1% of the trade.<span>Lines climb because a big trade uses up the best offers and has to take worse ones. A line that stops at a ring means that exchange cannot take anything bigger.</span><span>The dotted line marks the trade size you picked.</span>', open('curve', true)),
+    stop('#plot', 'Depth', 'How much money is waiting on each exchange, close to the current price.<span>The left bar is buyers waiting, so that is how much you could sell. The right bar is sellers waiting, so that is how much you could buy.</span><span>A long bar means a big trade goes through without pushing the price.</span>', open('depth', true)),
+    stop('#plot', 'Hour by hour', `One row per exchange, one square per hour. The number is what a ${s} trade cost in that hour, and a brighter square cost more.<span>A dark square means the hour was not recorded, or the trade was too big for that exchange.</span><span>Click a square to move the whole page to that hour.</span>`, open('hist', true)),
+    stop('.stage .ctl', 'Change the question', 'Pick another trade size, switch on exchange fees, or go back to an earlier hour. Everything on the page follows.', open(back)),
+    stop('.top nav', 'The other pages', 'Data has every number here as a file to download. Use with AI connects an assistant, so you can ask about these numbers in your own words.<button type="button" class="more" data-how>How it is measured</button>'),
+  ].filter(Boolean);
+}
+const dataStops = () => [
+  stop('#pData .hero', 'How complete the recording is', 'Out of all the hours every exchange could have been recorded, this share really was. Hours go missing when the laptop that records them sleeps.'),
+  stop('section[aria-labelledby=dCovT]', 'What is recorded', 'One row per exchange, one block per hour.<span>A coloured block means that hour was recorded. A faint one means only part of it was. A dark one means it was missed.</span><span>Purple rows are exchanges on Monad. <b>Hours</b> counts the recorded ones, and <b>Taker fee</b> is what the exchange charges a new account per trade.</span>', beside()),
+  stop('section[aria-labelledby=dGetT]', 'Download', 'Every number on the scoreboard as a file. CSV opens in Excel or Google Sheets. JSON is the same thing for code. The two addresses are for scripts that fetch it every hour.'),
+  stop('section[aria-labelledby=dColT]', 'What each column means', 'The file has one row per exchange, hour and trade size. This list says what every column in it holds.'),
+];
+async function startTour(from = 0) {
+  if (!ready || page === 'ai') return;
+  try { await loadTour(); } catch { if (page === 'board') $('how').showPopover(); return; }
+  const back = view, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  tour = window.driver.js.driver({ steps: page === 'board' ? boardStops(back) : dataStops(), popoverClass: 'tour', showProgress: true, progressText: '{{current}} of {{total}}',
+    nextBtnText: 'Next', prevBtnText: 'Back', doneBtnText: 'Done', closeBtnLabel: 'Close the tour', overlayColor: '#000', overlayOpacity: .6, stagePadding: 6, stageRadius: 12,
+    animate: !still, smoothScroll: !still, onDestroyed: () => { tour = null; if (page === 'board' && view !== back) setView(back); } });
+  tour.drive(Math.max(0, Math.min(from, tour.getConfig().steps.length - 1)));
+}
+$('tour').addEventListener('click', () => startTour());
+document.addEventListener('click', (e) => { if (e.target.closest('[data-how]')) { if (tour) tour.destroy(); $('how').showPopover(); } });
+
 function save() {
   const q = new URLSearchParams(); if (kind === 'perp') q.set('market', 'futures'); if (fees) q.set('fees', '1'); if (SIZES[sel] !== 10000) q.set('size', SIZES[sel]); if (hi !== HOME) q.set('hour', HOURS[hi].slice(0, 13)); if (view !== 'curve') q.set('view', view === 'hist' ? 'hours' : 'depth');
   const h = q.toString(); if (h !== location.hash.slice(1)) history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
@@ -767,6 +828,7 @@ function load(first) {
     if (first && q.get('view')) view = { hours: 'hist', depth: 'depth' }[q.get('view')] || 'curve';
     if ($('seg').children.length !== SIZES.length) $('seg').innerHTML = SIZES.map((x, i) => `<label><input type="radio" name="size" value="${i}" aria-label="${size$(x)}"><span aria-hidden="true">${sizeK(x)}</span></label>`).join('');
     ready = true; setView(view); show();
+    if (first && q.has('tour')) startTour((+q.get('tour') || 1) - 1);
   }).catch(() => { if (first) say('Unable to load the numbers. Check your connection, then reload.', true); });
 }
 // ---- the three pages: Scoreboard (/), Data (/data), Use with AI (/ai) ----

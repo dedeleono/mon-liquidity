@@ -71,4 +71,5 @@ The numbers can also be downloaded from https://mon-liquidity.vercel.app/data, a
 - `run/` starts the recorders (`start.sh`), computes the hourly numbers
   (`hourly.sh`, `extra_stats.py`) and loads them into the database.
 - `web/` is the site (`index.html`: the scoreboard, `/data` and `/ai`), the JSON and CSV endpoints (`api/stats.js`, `api/csv.js`) and the
-  AI connector (`api/mcp.js`). The venue table is `web/lib/venues.js`.
+  AI connector (`api/mcp.js`). The venue table is `web/lib/venues.js`. The guided tour on the site uses
+  [driver.js](https://driverjs.com) (MIT), kept in `web/vendor/`.

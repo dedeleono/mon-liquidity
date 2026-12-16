@@ -11,7 +11,7 @@ A dark, dense desk tool that fills the screen like an app, not a web page that s
 Desktop (1000px and wider), full window height, no page scroll:
 
 1. Top bar, 52px: mark and name, the three pages as pills (Scoreboard, Data, Use with AI), a "Built on monte" link and a "Proof of concept" tag. The pages are views of one file at `/`, `/data` and `/ai`. On phones the pages sit in a row under the name.
-2. Second bar, 52px, a rounded panel: "MON" with its price, a Spot or Futures switch (shown once futures hours exist), the hour shown, a "How to read this" button, the three view tabs in the middle, the purple feedback button on the right.
+2. Second bar, 52px, a rounded panel: "MON" with its price, a Spot or Futures switch (shown once futures hours exist), the hour shown, a "Take the tour" button, the three view tabs in the middle, the purple feedback button on the right.
 3. Main grid, 8px gaps: a 300px left rail and one big panel.
    - Rail: purple headline card, "Cheapest first" bars, venue list (scrolls inside itself, notes included).
    - Big panel: a row of large figures, the chart filling the rest, a 54px control strip with the order sizes and the hour.
@@ -55,8 +55,8 @@ System sans, 13px base. Sizes: 12, 12.5, 13, 14, 15, 19, 20, 34 px, plus the hea
 - With fees: one on/off button beside the order sizes, cyan when on. It adds each venue's taker fee for a new account, from monte's fee table, to every cost on the page, and lists the rates used under the venue list.
 - Order size: six buttons in one raised strip, the chosen one filled cyan to match the chosen-size marker on the chart.
 - Hour: earlier and later buttons, a slider (4px track, 16px white thumb), the hour in bold, and a "Latest" button when an older hour is shown. With one hour recorded only the hour and a short note show.
-- "How to read this": a light-dismiss panel in plain words, opening with the current numbers as a worked example. Not a blocking dialog.
-- Reading line: every chart carries two or three plain sentences above it that start with "How to read it." and say what the axes, lines, bars or squares mean (13.5px, second text colour, at most 118 characters wide). It changes with the view. The Data grid has one too. It is always visible, so nobody has to find the button first.
+- "Take the tour": a guided walkthrough (driver.js 1.14, MIT, vendored in `web/vendor/` and fetched on first use). It dims the page, spotlights one part at a time and says in two or three plain sentences what that part is, using the numbers on screen. The scoreboard has twelve stops and opens the three chart views in turn; the Data page has four. The note is a `--raised` panel with a white Next button; for a big part (a chart, the coverage grid) it sits over the rail so the part stays visible. Charts carry no explanatory paragraphs: explanation lives in the tour. A link can open it: `#tour` or `#tour=8`.
+- "How it is measured": the method in plain words, a light-dismiss panel reached from the tour's last stop.
 - The address keeps the order size, hour and view, so a link shows the same thing. The page refetches every five minutes while open.
 - States: a plain message while loading, when no hour is recorded yet, and on failure (with a reload button).
 
