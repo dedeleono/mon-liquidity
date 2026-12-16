@@ -36,6 +36,9 @@ rec bybit-spot   bybit_recorder   BYBIT_CATEGORY=spot
 rec okx-spot     okx_recorder     OKX_CATEGORY=spot
 rec kuru2        kuru2_recorder   ALLOW_EMPTY_BOOK_START=true BATCH_BLOCKS=100
 rec crystal      crystal_recorder FOLLOW=true BATCH_BLOCKS=100
+# Uniswap MON/USDC pools on Monad (v4 0.05% and v3 0.30%), the pools monte's docs record
+rec univ4        univ4_recorder   FOLLOW=true BATCH_BLOCKS=100
+rec univ3        univ3_recorder   FOLLOW=true BATCH_BLOCKS=100
 # MON futures (perpetuals), where a large share of MON trading happens
 rec binance-perp binance_recorder BINANCE_CATEGORY=perp
 rec bybit-perp   bybit_recorder   BYBIT_CATEGORY=linear

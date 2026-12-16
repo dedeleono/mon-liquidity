@@ -257,7 +257,7 @@ input[type=range]:disabled{opacity:.4;cursor:default}
   <h3>Depth</h3>
   <p>Depth within 2% is how many dollars of orders sit inside that band, on average over the hour. Buy orders are room to sell into, sell orders are room to buy from. It is the usual yardstick for how much a market can absorb.</p>
   <h3>Reading the chart</h3>
-  <p>Each line is a venue. Small orders are on the left, large ones on the right, and higher means more expensive. A ring marks the largest size a venue could fill within 2%. Purple is a Monad order book, grey is an exchange outside Monad.</p>
+  <p>Each line is a venue. Small orders are on the left, large ones on the right, and higher means more expensive. A ring marks the largest size a venue could fill within 2%. Purple is a venue on Monad: an order book (Kuru, Crystal) or a Uniswap pool. Grey is an exchange outside Monad. A Uniswap pool's fee is part of its price, so it is always counted. Network fees on Monad are not.</p>
   <h3>Spot and futures</h3>
   <p>Spot is buying or selling the token itself. Futures here are perpetual contracts that follow MON's price. Only the cost of getting in or out is measured: funding payments on futures are not counted.</p>
   <h3>Known gaps</h3>
@@ -269,6 +269,8 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 const VENUES = {
   'KURU2.MONUSDC': { name: 'Kuru', monad: true, fee: 2, note: 'Kuru is partial: orders placed before recording began are missing until they change, so its cost reads higher than it really is.' },
   'CRYSTAL.MONUSDC': { name: 'Crystal', monad: true, fee: 3.5 },
+  // Uniswap pools on Monad. Monte draws a pool as an order book whose prices already hold the pool's fee, so no fee is added.
+  'UNIV4.143.MONUSDC_500': { name: 'Uniswap v4', monad: true, fee: 0, pool: '0.05%' }, 'UNIV3.143.MONUSDC_3000': { name: 'Uniswap v3', monad: true, fee: 0, pool: '0.30%' },
   'COINBASE.MONUSD': { name: 'Coinbase', fee: 90 }, 'KRAKEN.MONUSD': { name: 'Kraken', fee: 80 }, 'BINANCE.MONUSDT': { name: 'Binance', fee: 10 }, 'BYBIT.MONUSDT': { name: 'Bybit', fee: 10 }, 'OKX.MONUSDT': { name: 'OKX', fee: 10 },
   // futures (perpetual contracts): instrument names end in P
   'BINANCE.MONUSDTP': { name: 'Binance', perp: true, fee: 5 }, 'BYBIT.MONUSDTP': { name: 'Bybit', perp: true, fee: 5.5 }, 'OKX.MONUSDTP': { name: 'OKX', perp: true, fee: 5 },
@@ -414,9 +416,10 @@ function draw() {
       (h ? `<span>${h.gap == null ? 'None' : h.gap >= 1000 ? Math.round(h.gap / 100) + '%' : bps(h.gap).replace(' bps', '')}</span><span${h.x && h.x.bid != null ? ` title="Room to sell ${big$(h.x.bid)}, room to buy ${big$(h.x.ask)}"` : ''}>${depth(h) == null ? 'n/a' : big$(depth(h)) + (h.x.more ? '+' : '')}</span><span>${big$(h.notional || 0)}</span>`
         : `<span style="grid-column:2/5;color:var(--text-3)">Not recorded</span>`) + `</div>`; }).join('');
   $('fine').innerHTML = ALL.filter((v) => v.note || (v.miss && !at(v))).map((v) => esc(v.note || v.miss))
+    .concat(vs.some((v) => v.pool) ? ['Uniswap costs already include the pool fee: ' + vs.filter((v) => v.pool).map((v) => `${v.pool} on ${esc(v.name.slice(8))}`).join(', ') + '.'] : [])
     .concat(vs.filter((v) => at(v).gap > 1000).map((v) => `${esc(v.name)} had no orders near the market price in this hour.`))
-    .concat(fees ? ['Fees added: ' + vs.filter((v) => v.fee != null).map((v) => `${esc(v.name)} ${+(v.fee / 100).toFixed(3)}%`).join(', ') + '. These are the rates for a new account with no discounts, as monte lists them. Bigger accounts pay less.'] : [])
-    .concat(kind === 'perp' ? ['Funding payments are not counted, only the cost of getting in or out.'] : ALL.some((v) => v.monad && at(v)) ? [] : ['Kuru and Crystal have no finished hour here yet.']).map((n) => `<p>${n}</p>`).join('');
+    .concat(fees ? ['Fees added: ' + vs.filter((v) => v.fee).map((v) => `${esc(v.name)} ${+(v.fee / 100).toFixed(3)}%`).join(', ') + '. These are the rates for a new account with no discounts, as monte lists them. Bigger accounts pay less.'] : [])
+    .concat(kind === 'perp' ? ['Funding payments are not counted, only the cost of getting in or out.'] : ALL.some((v) => v.monad && at(v)) ? [] : ['No Monad venue has a finished hour here yet.']).map((n) => `<p>${n}</p>`).join('');
   // stats
   const stat = (label, value, col, small) => `<div class="stat${small ? ' s' : ''}${small === 2 ? ' opt' : ''}"><p>${esc(label)}</p><p style="color:${col || C.text}">${esc(value)}</p></div>`;
   const cheap = list[0], m = monad[0], ref = rest[0], deep = vs.map((v) => depth(at(v))).filter((x) => x != null), cov = Math.min(1, ...vs.map((v) => (at(v).x ? at(v).x.book : 1)));
@@ -453,7 +456,7 @@ function draw() {
   $('srTable').innerHTML = `<caption>Cost of one ${kind === 'perp' ? 'futures' : 'spot'} order in dollars, ${esc(hourRange(HOURS[hi]))} UTC</caption><thead><tr><th scope="col">Venue</th>${SIZES.map((x) => `<th scope="col">${size$(x)}</th>`).join('')}</tr></thead><tbody>` +
     vs.map((v) => `<tr><th scope="row">${esc(v.name)}</th>${SIZES.map((x, i) => `<td>${cost(v, i) == null ? 'Not fillable within 2%' : money(cost(v, i))}</td>`).join('')}</tr>`).join('') + '</tbody>';
   $('status').innerHTML = (kind === 'perp' ? `<span><i class="dot" style="background:${C.cex}"></i>Futures exchange</span>`
-    : `<span><i class="dot" style="background:${C.monad}"></i>Monad order book</span><span><i class="dot" style="background:${C.cex}"></i>Centralized exchange</span>`) +
+    : `<span><i class="dot" style="background:${C.monad}"></i>On Monad</span><span><i class="dot" style="background:${C.cex}"></i>Centralized exchange</span>`) +
     `<span><i></i>${vs.length} of ${ALL.length} venues recorded${cov < .95 ? ` for ${share(cov)} of this hour` : ' this hour'}</span>` +
     `<span class="grow"></span><span>Cost is the average of buying and selling within 2% of the best price, ${fees ? 'plus the taker fee' : 'before fees'}. Recorded with monte on one laptop.</span>`;
   paint();
@@ -495,7 +498,7 @@ function showTip(h) {
   // buying and selling apart, and the worst sampled moment, for the venue under the pointer
   const sides = (v, hr, i) => { const z = xs(hr, i), d = (x) => money(SIZES[i] * x / 10000); if (!z) return '';
     const f = fee(hr);
-    return (z[0] != null ? k(`${esc(v.name)}, to buy`, d(z[0] + f)) : '') + (z[1] != null ? k(`${esc(v.name)}, to sell`, d(z[1] + f)) : '') + (z[2] != null ? k('Worst moment', d(z[2] / 2 + f)) : '') + (fees && hr.fee != null ? k('Of which fee', d(hr.fee)) : ''); };
+    return (z[0] != null ? k(`${esc(v.name)}, to buy`, d(z[0] + f)) : '') + (z[1] != null ? k(`${esc(v.name)}, to sell`, d(z[1] + f)) : '') + (z[2] != null ? k('Worst moment', d(z[2] / 2 + f)) : '') + (fees && hr.fee ? k('Of which fee', d(hr.fee)) : ''); };
   if (view === 'curve') {
     const rows = here().map((v) => ({ v, b: bp(at(v), h.i) })).sort((a, b) => (a.b ?? 1e9) - (b.b ?? 1e9));
     tip.innerHTML = `<h3>${size$(SIZES[h.i])} order</h3><div class="hd"><i></i><span></span><em>Cost</em><em>Of order</em><em>Fills</em></div>` +
