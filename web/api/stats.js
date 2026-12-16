@@ -4,7 +4,7 @@
 // seven days of history. Only complete hours are returned.
 import { neon } from '@neondatabase/serverless';
 
-const SIZES = [100, 1000, 10000, 100000];
+const SIZES = [100, 1000, 10000, 25000, 50000, 100000];
 const num = (v) => (v === null || v === undefined ? null : Number(v));
 
 export default async function handler(req, res) {
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
              to_char(date, 'YYYY-MM-DD') AS day,
              hour,
              trade_count, notional, avg_bbo_spread_bps,
-             spread_bps_100, spread_bps_1000, spread_bps_10000, spread_bps_100000,
+             spread_bps_100, spread_bps_1000, spread_bps_10000, spread_bps_25000, spread_bps_50000, spread_bps_100000,
              start_price
       FROM hourly_market_stats
       WHERE (date + make_interval(hours => hour::int)) >= (now() AT TIME ZONE 'utc') - interval '7 days'

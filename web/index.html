@@ -7,306 +7,349 @@
 <title>MON liquidity: cost to trade MON on each exchange</title>
 <meta name="description" content="What it costs to trade MON on each exchange, hour by hour, measured from order books recorded with monte.">
 <style>
-:root{
-  color-scheme:dark;
-  /* surfaces */
-  --bg:#060708; --panel:#101214; --raised:#1B1E21; --line:#23272B; --line-soft:#16191C;
-  /* text */
-  --text:#F6F7F8; --text-2:#B6BCC3; --text-3:#8B929A;
-  /* yellow means Monad, and the one headline figure about Monad. Nothing else. */
-  --accent:#FFD02E; --on-accent:#060708; --on-accent-2:#3A3008;
-  /* comparison venues stay neutral; blue is for interaction only; orange flags a caveat */
-  --ref:#B6BCC3; --focus:#3D9FFF; --caveat:#FF7145;
-  /* type scale */
-  --t-xs:.75rem; --t-sm:.8125rem; --t-md:.875rem; --t-lg:1rem; --t-xl:1.25rem; --t-display:6rem;
-  --r-panel:10px; --r-control:8px;
-}
+:root{color-scheme:dark;
+  --bg:#060708;--panel:#101214;--raised:#1B1E21;--line:#23272B;--line-soft:#16191C;
+  --text:#F6F7F8;--text-2:#B6BCC3;--text-3:#8B929A;
+  --yellow:#FFD02E;--blue:#3D9FFF;--orange:#FF7145;--ink:#060708;--cex:#7C848D;
+  --font:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif}
 *{box-sizing:border-box}
-html{background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scrollbar-color:var(--line) var(--bg)}
-body{margin:0;background:var(--bg);color:var(--text);font:var(--t-sm)/1.45 -apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
-::selection{background:var(--accent);color:var(--on-accent)}
-a{color:var(--text);text-decoration-thickness:from-font;text-underline-position:from-font;text-underline-offset:.15em}
-a:hover{color:var(--focus)}
-:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
-h1,h2,p{margin:0}
+html{background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scrollbar-color:var(--line) var(--panel)}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.4 var(--font);font-variant-numeric:tabular-nums}
+::selection{background:var(--yellow);color:var(--ink)}
+a{color:var(--text)}a:hover{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+h1,h2,p{margin:0;font:inherit}
+button{font-family:inherit;cursor:pointer}
+canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [hidden]{display:none!important}
 
-.app{max-width:65rem;margin-inline:auto;padding:16px}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block-end:12px;border-block-end:1px solid var(--line)}
-.top h1{font-size:var(--t-lg);font-weight:650;letter-spacing:-.01em}
-.tag{margin-inline-start:auto;padding:4px 10px;border-radius:7px;background:var(--raised);color:var(--text-2);font-weight:600;font-size:var(--t-xs);white-space:nowrap}
+.app{min-height:100vh;display:flex;flex-direction:column}
+/* top bar */
+.top{height:52px;flex:none;display:flex;align-items:center;gap:16px;padding:0 16px;border-bottom:1px solid var(--line);font-size:12.5px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:650;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+.nav{display:flex;gap:2px}
+.nav a{display:flex;align-items:center;gap:7px;height:28px;padding:0 13px;border-radius:6px;text-decoration:none;font-weight:500;color:var(--text-2)}
+.nav a:hover{color:var(--text)}
+.nav a[aria-current]{font-weight:600;color:var(--text);background:var(--raised)}
+.grow{flex:1}
+.pill{height:32px;display:flex;align-items:center;padding:0 12px;border-radius:8px;background:var(--raised);color:var(--text-2);white-space:nowrap}
+/* second bar */
+.sub{min-height:52px;flex:none;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:8px 8px 8px 16px;margin:8px 8px 0;border-radius:10px;background:var(--panel)}
+.sub .title{font-size:19px;font-weight:650;letter-spacing:-.02em}
+.chip{display:flex;align-items:center;gap:7px;height:32px;padding:0 11px;border-radius:8px;background:var(--raised);font-weight:550;font-size:12.5px;white-space:nowrap}
+.tabs{display:flex;gap:2px}
+.tabs button{display:flex;align-items:center;gap:7px;height:32px;padding:0 13px;border:0;border-radius:7px;font-size:13px;font-weight:550;background:transparent;color:var(--text)}
+.tabs button[aria-selected=true]{font-weight:650;background:var(--text);color:var(--ink)}
+.cta{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:8px;background:var(--yellow);color:var(--ink);font-weight:650;font-size:13px;text-decoration:none;white-space:nowrap}
+.cta:hover{color:var(--ink);background:#FFDA57}
+/* main grid */
+.main{flex:1;min-height:0;display:grid;gap:8px;padding:8px;grid-template-columns:300px minmax(0,1fr)}
+.rail{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px;min-height:0}
+.box{background:var(--panel);border-radius:10px;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.box>header{height:34px;flex:none;display:flex;align-items:center;gap:16px;padding:0 12px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}
+.box>header h2{font-weight:600}
+.box>header .cols{margin-left:auto;display:grid;grid-template-columns:72px 72px;text-align:right;color:var(--text-3)}
+/* hero */
+.hero{border-radius:10px;background:var(--yellow);color:var(--ink);padding:14px 16px 16px}
+.hero h2{font-size:14px;font-weight:600}
+.hero .fig{line-height:.95;font-weight:700;letter-spacing:-.07em;margin:4px 0 8px -6px;white-space:nowrap}
+.hero .track{height:12px;border-radius:4px;background:rgb(6 7 8 / .18);overflow:hidden}
+.hero .fill{height:12px;background:var(--ink)}
+.hero .ends{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;margin-top:8px}
+/* ranking bars */
+.bars{padding:8px 16px}
+.bars div{display:grid;grid-template-columns:86px minmax(0,1fr) 62px;gap:10px;align-items:center;height:29px;font-size:12.5px}
+.bars span:first-child{color:var(--text-2)}
+.bars i{display:block;height:13px;border-radius:3px;min-width:3px}
+.bars b{text-align:right;font-weight:600}
+/* venue list */
+.list{flex:1;min-height:0;overflow:auto}
+.list .row{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px;min-height:27px;align-items:center;padding:0 16px;font-size:12.5px;border-top:1px solid var(--line-soft);text-align:right}
+.list .row:first-child{border-top:0}
+.list .row span:first-child{text-align:left;display:flex;align-items:center;gap:8px}
+.list .row span:nth-child(2){color:var(--text-2)}
+.list .row span:last-child{font-weight:650}
+.dot{width:8px;height:8px;border-radius:2px;flex:none}
+.tag{padding:0 5px;border-radius:4px;background:var(--orange);color:var(--ink);font-size:11px;font-weight:650;line-height:16px}
+.fine{padding:10px 16px 12px;border-top:1px solid var(--line-soft);color:var(--text-3);font-size:12px;line-height:1.45}
+.fine:empty{display:none}
+.fine p+p{margin-top:4px}
+/* stage */
+.stage{background:var(--panel);border-radius:10px;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.stats{display:flex;align-items:flex-start;gap:14px 34px;flex-wrap:wrap;padding:14px 18px 12px}
+.stat{white-space:nowrap}
+.stat p:first-child{font-size:12.5px;color:var(--text-2)}
+.stat p:last-child{font-size:34px;font-weight:650;letter-spacing:-.035em;line-height:1.15}
+.stat.s p:last-child{font-size:20px}
+.plot{flex:1;min-height:320px;border-top:1px solid var(--line);position:relative;cursor:pointer}
+.plot canvas{position:absolute;inset:0}
+.ctl{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;min-height:54px;padding:8px 18px;border-top:1px solid var(--line)}
+.ctl label{color:var(--text-2)}
+.ctl .f{display:flex;align-items:center;gap:10px;font-size:13px}
+.ctl output{font-weight:650;min-width:92px}
+.ctl .hint{margin-left:auto;font-size:12.5px;color:var(--text-2)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:170px;height:28px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--text);border:0}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--text);border:0}
+input[type=range]:disabled{opacity:.4;cursor:default}
+/* status bar */
+.status{min-height:26px;flex:none;display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;padding:4px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--text-3)}
+.status span{display:flex;align-items:center;gap:6px}
+.status i{width:6px;height:6px;border-radius:50%;background:var(--blue);flex:none}
+.status .dot{border-radius:2px;width:8px;height:8px}
+.msg{margin:8px;padding:28px 20px;border-radius:10px;background:var(--panel);color:var(--text-2);font-size:14px;flex:1}
+.msg p{max-width:60ch}
+.msg button{margin-top:14px;height:34px;padding:0 14px;border:0;border-radius:8px;background:var(--text);color:var(--ink);font-weight:650;font-size:13px}
 
-.bar{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-block-start:8px;padding:10px 12px;border-radius:var(--r-panel);background:var(--panel)}
-.asset{font-size:var(--t-xl);font-weight:650;letter-spacing:-.02em}
-.asset small{font-size:var(--t-md);font-weight:500;color:var(--text-2);letter-spacing:0;margin-inline-start:8px}
-.when{color:var(--text-2)}
-.sizes{display:flex;gap:2px;background:var(--raised);border-radius:var(--r-control);padding:3px;margin-inline-start:auto}
-.sizes button{min-height:36px;padding:0 12px;border:0;border-radius:5px;background:transparent;color:var(--text-2);font:600 var(--t-sm)/1 inherit;font-family:inherit;font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap}
-.sizes button:hover{color:var(--text)}
-.sizes button[aria-pressed=true]{background:var(--text);color:var(--bg)}
-@media (pointer:coarse){.sizes button{min-height:44px}}
-@media (prefers-reduced-motion:no-preference){
-  .sizes button{transition:background-color .15s ease-out,color .15s ease-out,scale .15s ease-out}
-  .sizes button:active{scale:.96}
+@media (min-width:1000px){.app{height:100vh}.plot{min-height:0}}
+@media (min-width:1000px) and (max-width:1339px){.stat.opt,.ctl .hint{display:none}}
+@media (max-width:999px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .rail{display:contents}
+  .hero{order:1}.stage{order:2}.rail .box{order:3}
+  .plot{flex:none;height:340px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+  .stats .grow{display:none}
+  .stat p:last-child{font-size:28px}
+  .status .grow{display:none}
+  .nav{display:none}
+  .ctl .hint{margin-left:0;width:100%}
+  input[type=range]{width:140px;height:44px}
+  .tabs button,.cta,.chip{height:40px}
 }
-
-.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:8px;margin-block-start:8px}
-.panel{border-radius:var(--r-panel);background:var(--panel);min-width:0}
-.panel>header{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;padding:10px 12px;border-block-end:1px solid var(--line)}
-.panel h2{font-size:var(--t-sm);font-weight:600}
-.panel>header p{color:var(--text-2);margin-inline-start:auto;font-size:var(--t-xs)}
-.mt{margin-block-start:8px}
-
-.hero{border-radius:var(--r-panel);background:var(--accent);color:var(--on-accent);padding:14px 16px 16px;display:flex;flex-direction:column}
-.hero h2{font-size:var(--t-md);font-weight:600;text-wrap:balance}
-.hero .big{font-size:var(--t-display);line-height:.95;font-weight:700;letter-spacing:-.05em;margin:8px 0 12px -4px}
-.hero .track{height:12px;border-radius:4px;background:rgb(6 7 8 / .18);overflow:hidden;margin-block-start:auto}
-.hero .fill{height:12px;background:var(--on-accent)}
-.hero .ends{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;font-size:var(--t-sm);font-weight:600;margin-block-start:8px}
-.hero .ends span:last-child{color:var(--on-accent-2)}
-.hero.plain{background:var(--panel);color:var(--text)}
-.hero.plain .track{background:var(--raised)}
-.hero.plain .fill{background:var(--ref)}
-.hero.plain .ends span:last-child{color:var(--text-2)}
-
-.rank{list-style:none;margin:0;padding:8px 12px}
-.rank li{display:grid;grid-template-columns:6.5rem minmax(0,1fr) 4rem;gap:10px;align-items:center;min-height:30px}
-.rank .v small{color:var(--text-3);font-size:var(--t-xs);margin-inline-start:6px}
-.rank i{display:block;height:13px;border-radius:3px;min-width:3px;background:var(--ref)}
-.rank .m i{background:var(--accent)}
-.rank b{text-align:end;font-weight:600}
-.legend{display:flex;gap:6px 16px;flex-wrap:wrap;padding:0 12px 12px;color:var(--text-2);font-size:var(--t-xs)}
-.sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:6px;background:var(--ref)}
-.sw.m{background:var(--accent)}
-
-.scroll{overflow-x:auto;scrollbar-color:var(--line) var(--panel)}
-table{width:100%;border-collapse:collapse}
-th{font-weight:500;color:var(--text-3);text-align:end;padding:0 10px;height:30px;white-space:nowrap;font-size:var(--t-xs)}
-td{text-align:end;padding:0 10px;height:32px;white-space:nowrap;border-block-start:1px solid var(--line-soft);color:var(--text-2)}
-tbody th{color:var(--text);font-weight:600;font-size:var(--t-sm);border-block-start:1px solid var(--line-soft);height:32px}
-th:first-child{text-align:start;padding-inline-start:12px;position:sticky;inset-inline-start:0;background:var(--panel)}
-th:nth-child(2),td:nth-child(2){text-align:start}
-td.on{color:var(--text);font-weight:650}
-thead th.on{color:var(--text)}
-.flag{margin-inline-start:8px;padding:1px 6px;border-radius:4px;border:1px solid var(--caveat);color:var(--caveat);font-size:var(--t-xs);font-weight:600}
-.notes{padding:10px 12px 12px;border-block-start:1px solid var(--line-soft);color:var(--text-2);font-size:var(--t-xs)}
-.notes p{max-width:75ch;text-wrap:pretty}
-.notes p+p{margin-block-start:4px}
-
-.chart{padding:12px 12px 4px}
-.chart svg{display:block;width:100%;height:170px}
-.axis{display:flex;justify-content:space-between;gap:12px;padding:0 12px 10px;color:var(--text-3);font-size:var(--t-xs)}
-.empty{padding:16px 12px;color:var(--text-2);max-width:65ch}
-
-.ask{padding:12px}
-.q{display:inline-block;max-width:100%;padding:8px 12px;border-radius:10px;background:var(--raised)}
-.a{margin-block-start:10px;font-size:var(--t-md);line-height:1.5;max-width:65ch}
-.a b{font-weight:650}
-.a small{display:block;color:var(--text-3);font-size:var(--t-xs);margin-block-start:4px}
-
-.state{margin-block-start:8px;padding:24px 16px;border-radius:var(--r-panel);background:var(--panel);color:var(--text-2);font-size:var(--t-md);max-width:none}
-.state p{max-width:60ch}
-.state button{margin-block-start:14px;min-height:36px;padding:0 14px;border:0;border-radius:var(--r-control);background:var(--text);color:var(--bg);font:600 var(--t-sm)/1 inherit;font-family:inherit;cursor:pointer}
-.skel{margin-block-start:8px;display:grid;gap:8px}
-.skel i{display:block;border-radius:var(--r-panel);background:var(--panel)}
-@media (prefers-reduced-motion:no-preference){.skel i{animation:pulse 1.4s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.55}}}
-
-.foot{margin-block-start:16px;padding-block-start:12px;border-block-start:1px solid var(--line);color:var(--text-3);font-size:var(--t-xs)}
-.foot p{max-width:75ch;text-wrap:pretty}
-.foot p+p{margin-block-start:6px}
-
-@media (max-width:44rem){
-  .grid{grid-template-columns:minmax(0,1fr)}
-  .sizes{margin-inline-start:0;width:100%}
-  .sizes button{flex:1;padding:0 6px}
-  .hero .big{font-size:4.5rem}
-  .panel>header p{margin-inline-start:0;width:100%}
+@media (prefers-reduced-motion:no-preference){
+  .tabs button,.nav a,.cta{transition:background-color .15s ease-out,color .15s ease-out}
+  .tabs button:active,.cta:active{scale:.96}
 }
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top">
-    <h1>MON liquidity</h1>
-    <span class="tag">Proof of concept</span>
+    <span class="brand">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="3.6" rx="1" fill="#F6F7F8"/><rect x="3" y="10.2" width="12" height="3.6" rx="1" fill="#FFD02E"/><rect x="3" y="16.4" width="7" height="3.6" rx="1" fill="#F6F7F8"/></svg>
+      <h1>MON liquidity</h1>
+    </span>
+    <nav class="nav" aria-label="Site">
+      <a href="/" aria-current="page">Scoreboard</a>
+      <a href="/api/stats">Data</a>
+      <a href="https://github.com/dedeleono/mon-liquidity">Source</a>
+    </nav>
+    <span class="grow"></span>
+    <span class="pill">Proof of concept</span>
   </header>
 
-  <main>
-    <div id="loading">
-      <p class="sr" role="status">Loading the latest numbers.</p>
-      <div class="skel" aria-hidden="true"><i style="height:62px"></i><i style="height:210px"></i><i style="height:270px"></i></div>
+  <div class="sub">
+    <span class="title">MON</span>
+    <span class="chip" id="chip">Spot</span>
+    <span class="grow"></span>
+    <div class="tabs" role="tablist" aria-label="View">
+      <button type="button" role="tab" id="tab-curve" aria-selected="true" aria-controls="plot">Cost by size</button>
+      <button type="button" role="tab" id="tab-hist" aria-selected="false" aria-controls="plot">Hour by hour</button>
     </div>
-    <div class="state" id="state" role="status" hidden>
-      <p id="stateText"></p>
-      <button type="button" id="reload" hidden>Reload the page</button>
+    <span class="grow"></span>
+    <a class="cta" href="https://github.com/dedeleono/mon-liquidity/issues/new">Give feedback</a>
+  </div>
+
+  <div class="msg" id="msg" role="status"><p id="msgText">Loading the latest numbers.</p><button type="button" id="reload" hidden>Reload the page</button></div>
+
+  <main class="main" id="main" hidden>
+    <div class="rail">
+      <section class="hero" aria-labelledby="heroTitle">
+        <h2 id="heroTitle"></h2>
+        <p class="fig" id="fig"></p>
+        <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+        <div class="ends"><span id="endL"></span><span id="endR"></span></div>
+      </section>
+      <section class="box" aria-labelledby="barsTitle">
+        <header><h2 id="barsTitle">Cheapest first</h2></header>
+        <div class="bars" id="bars"></div>
+      </section>
+      <section class="box" aria-labelledby="listTitle">
+        <header><h2 id="listTitle"></h2><span class="cols"><span>Spread</span><span>Traded</span></span></header>
+        <div class="list"><div id="list"></div><div class="fine" id="fine"></div></div>
+      </section>
     </div>
 
-    <div id="main" hidden>
-      <div class="bar">
-        <span class="asset">MON<small id="price"></small></span>
-        <span class="when" id="when"></span>
-        <div class="sizes" role="group" aria-label="Order size" id="sizes"></div>
+    <section class="stage" aria-label="Cost chart">
+      <div class="stats" id="stats"></div>
+      <div class="plot" id="plot" role="tabpanel"><canvas id="cv" role="img"></canvas></div>
+      <table class="sr" id="srTable"></table>
+      <div class="ctl">
+        <div class="f"><label for="rSize">Order</label><input id="rSize" type="range" min="0" max="5" step="1"><output id="oSize" for="rSize"></output></div>
+        <div class="f"><label for="rHour">Hour</label><input id="rHour" type="range" min="0" max="0" step="1"><output id="oHour" for="rHour"></output></div>
+        <span class="hint" id="hint"></span>
       </div>
-
-      <div class="grid">
-        <section class="hero" id="hero" aria-labelledby="heroTitle">
-          <h2 id="heroTitle"></h2>
-          <p class="big" id="heroBig"></p>
-          <div class="track" aria-hidden="true"><div class="fill" id="heroFill"></div></div>
-          <div class="ends"><span id="heroL"></span><span id="heroR"></span></div>
-        </section>
-        <section class="panel" aria-labelledby="rankTitle">
-          <header><h2 id="rankTitle">Cheapest first</h2><p id="rankNote"></p></header>
-          <ol class="rank" id="rank"></ol>
-          <div class="legend"><span><i class="sw m"></i>Monad order book</span><span><i class="sw"></i>Centralized exchange</span></div>
-        </section>
-      </div>
-
-      <section class="panel mt" aria-labelledby="tableTitle">
-        <header><h2 id="tableTitle">All venues</h2><p>Cost of one order in dollars, averaged over the hour</p></header>
-        <div class="scroll" role="region" aria-labelledby="tableTitle" tabindex="0">
-          <table>
-            <thead><tr><th scope="col">Venue</th><th scope="col">Type</th><th scope="col">Spread</th><th scope="col" data-s="0">$100</th><th scope="col" data-s="1">$1,000</th><th scope="col" data-s="2">$10,000</th><th scope="col" data-s="3">$100,000</th><th scope="col">Traded</th></tr></thead>
-            <tbody id="rows"></tbody>
-          </table>
-        </div>
-        <div class="notes" id="notes"></div>
-      </section>
-
-      <section class="panel mt" aria-labelledby="histTitle">
-        <header><h2 id="histTitle">Cost over time</h2><p id="histNote"></p></header>
-        <div id="histBox">
-          <div class="chart"><svg id="chart" viewBox="0 0 1000 170" preserveAspectRatio="none" role="img"></svg></div>
-          <div class="axis"><span id="axisL"></span><span id="axisR"></span></div>
-        </div>
-        <p class="empty" id="histEmpty" hidden>One hour recorded so far. The line appears once a second hour is in, and grows from there.</p>
-      </section>
-
-      <section class="panel mt" aria-labelledby="askTitle">
-        <header><h2 id="askTitle">The same answer for AI agents</h2><p>Not available yet</p></header>
-        <div class="ask">
-          <p class="q" id="q"></p>
-          <p class="a" id="a"></p>
-        </div>
-      </section>
-    </div>
+    </section>
   </main>
 
-  <footer class="foot">
-    <p>Order books are recorded with <a href="https://github.com/monad-xyz/monte">monte</a> on one laptop, so hours are missing whenever it sleeps. Cost is half the average buy-sell spread for that order size, before exchange fees.</p>
-    <p><a href="https://github.com/dedeleono/mon-liquidity">Source code on GitHub</a></p>
-  </footer>
+  <footer class="status" id="status"></footer>
 </div>
 
 <script>
 const VENUES = {
-  KURU2: { name: 'Kuru', monad: true, note: 'Its order book is still filling in. Orders placed before recording began are missing until they change, so its cost reads higher than it really is.' },
+  KURU2: { name: 'Kuru', monad: true, note: 'Kuru is partial: orders placed before recording began are missing until they change, so its cost reads higher than it really is.' },
   CRYSTAL: { name: 'Crystal', monad: true },
   COINBASE: { name: 'Coinbase' }, KRAKEN: { name: 'Kraken' }, BINANCE: { name: 'Binance' }, BYBIT: { name: 'Bybit' }, OKX: { name: 'OKX' },
 };
-const TYPE = (v) => (v.monad ? 'Monad order book' : 'Centralized exchange');
+const C = { yellow: '#FFD02E', blue: '#3D9FFF', orange: '#FF7145', cex: '#7C848D', text: '#F6F7F8', t2: '#B6BCC3', t3: '#8B929A', line: '#23272B', soft: '#16191C', panel: '#101214' };
+const FONT = "-apple-system,BlinkMacSystemFont,Inter,'Segoe UI',sans-serif";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (v) => '$' + (v < 100 ? v.toFixed(2) : Math.round(v).toLocaleString('en-US'));
+const whole = (v) => '$' + (v < 10 ? v.toFixed(2) : Math.round(v).toLocaleString('en-US'));
 const size$ = (s) => '$' + s.toLocaleString('en-US');
+const sizeK = (s) => (s >= 1000 ? '$' + s / 1000 + 'k' : '$' + s);
 const pct = (bp) => (bp / 100).toFixed(2) + '%';
 const big$ = (v) => (v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? '$' + Math.round(v / 1e3) + 'k' : '$' + Math.round(v));
-const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const day = (t) => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const hm = (t) => new Date(t).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
-const hourRange = (t) => `${day(t)}, ${hm(t)}–${hm(Date.parse(t) + 36e5)} UTC`;
-let SIZES = [], V = [], STALE = [], sel = 2, latest = null;
+const hourRange = (t) => `${day(t)}, ${hm(t)}–${hm(Date.parse(t) + 36e5)}`;
+const color = (v) => (v.monad ? C.yellow : C.cex);
 
+let SIZES = [], ALL = [], HOURS = [], sel = 2, hi = 0, view = 'curve', hitSize = [], hitHour = null;
+const at = (v) => v.byHour[HOURS[hi]];
 // monte measures the full buy-sell spread for a size; one order pays half of it
-const bpOne = (h, i) => (h && h.spread[i] != null ? h.spread[i] / 2 : null);
-const costAt = (h, i) => { const bp = bpOne(h, i); return bp == null ? null : SIZES[i] * bp / 10000; };
-const cost = (v, i) => costAt(v.last, i);
-const ranked = (i) => V.filter((v) => cost(v, i) != null).sort((a, b) => cost(a, i) - cost(b, i));
-const times = (a, b) => { const r = a / b; return (r >= 10 ? Math.round(r) : r.toFixed(1)) + '×'; };
+const bp = (h, i) => (h && h.spread[i] != null ? h.spread[i] / 2 : null);
+const cost = (v, i) => { const b = bp(at(v), i); return b == null ? null : SIZES[i] * b / 10000; };
+const here = () => ALL.filter((v) => at(v));
+const ranked = (i) => here().filter((v) => cost(v, i) != null).sort((a, b) => cost(a, i) - cost(b, i));
 
-function history(a, b) {
-  const W = 1000, H = 170, pad = 10;
-  const series = [a, b].filter(Boolean).map((v) => ({ v, pts: v.hours.map((h) => [Date.parse(h.t), costAt(h, sel)]).filter((p) => p[1] != null) }));
-  const all = series.flatMap((s) => s.pts), ok = series.some((s) => s.pts.length >= 2);
-  $('histBox').hidden = !ok; $('histEmpty').hidden = ok;
-  if (!ok) { $('histNote').textContent = ''; return; }
-  const t0 = Math.min(...all.map((p) => p[0])), t1 = Math.max(...all.map((p) => p[0])), hi = Math.max(...all.map((p) => p[1])) * 1.1;
-  const x = (t) => pad + (t - t0) / Math.max(1, t1 - t0) * (W - 2 * pad), y = (v) => H - pad - v / hi * (H - 2 * pad);
-  let g = '';
-  for (let i = 1; i < 4; i++) g += `<line x1="0" x2="${W}" y1="${H * i / 4}" y2="${H * i / 4}" stroke="${css('--line-soft')}" stroke-width="1"/>`;
-  series.forEach((s) => { g += `<path d="${s.pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${css(s.v.monad ? '--accent' : '--ref')}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`; });
-  $('chart').innerHTML = g;
-  const desc = series.map((s) => { const c = s.pts.map((p) => p[1]); return `${s.v.name} between ${money(Math.min(...c))} and ${money(Math.max(...c))}`; }).join('; ');
-  $('chart').setAttribute('aria-label', `Cost of a ${size$(SIZES[sel])} order per hour. ${desc}.`);
-  $('histNote').innerHTML = series.map((s) => `<i class="sw${s.v.monad ? ' m' : ''}"></i>${esc(s.v.name)}`).join('&emsp;') + `&emsp;${size$(SIZES[sel])} order, top of chart ${money(hi)}`;
-  $('axisL').textContent = `${day(t0)}, ${hm(t0)} UTC`; $('axisR').textContent = `${day(t1)}, ${hm(t1)} UTC`;
+// ---- canvas that follows its box ----
+const cv = $('cv'), g = cv.getContext('2d');
+let W = 0, H = 0;
+function fit() { const D = Math.max(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; W = w; H = h; cv.width = Math.round(w * D); cv.height = Math.round(h * D); g.setTransform(D, 0, 0, D, 0, 0); paint(); }
+new ResizeObserver(fit).observe(cv);
+const text = (s, x, y, fill, align = 'left', weight = 500, px = 11.5) => { g.font = `${weight} ${px}px ${FONT}`; g.fillStyle = fill; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); };
+
+function paintCurve() {
+  const L = 52, R = 78, T = 30, B = 30, pw = W - L - R, ph = H - T - B, vs = here();
+  const lx = (s) => L + (Math.log10(s) - 2) / 3 * pw;
+  const pts = vs.map((v) => ({ v, p: SIZES.map((s, i) => bp(at(v), i)) }));
+  const top = Math.max(4, ...pts.flatMap((o) => o.p.filter((x) => x != null))) * 1.12;
+  const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500].find((s) => top / s <= 5) || 1000;
+  const ly = (b) => T + ph - b / top * ph;
+  for (let b = 0; b <= top; b += step) { g.strokeStyle = C.soft; g.lineWidth = 1; g.beginPath(); g.moveTo(L, ly(b) + .5); g.lineTo(L + pw, ly(b) + .5); g.stroke(); text(pct(b), L - 10, ly(b), C.t3, 'right'); }
+  hitSize = SIZES.map((s) => lx(s));
+  const placed = [];
+  [sel, 0, SIZES.length - 1, ...SIZES.keys()].forEach((i) => { const x = lx(SIZES[i]); if (placed.some((q) => Math.abs(q - x) < 44)) return; placed.push(x); text(sizeK(SIZES[i]), x, H - B + 15, i === sel ? C.text : C.t3, 'center', i === sel ? 650 : 500); });
+  text(W < 520 ? 'Cost, share of order' : 'Cost of one order, as a share of its size', L, 9, C.t3);
+  if (pts.some((o) => o.p.includes(null) && o.p.some((x) => x != null))) { const tx = L + pw; text('book runs out', tx, 9, C.t3, 'right'); const w = g.measureText('book runs out').width; g.strokeStyle = C.t3; g.lineWidth = 1.5; g.beginPath(); g.arc(tx - w - 10, 9, 3.5, 0, 7); g.stroke(); }
+  // the chosen order size
+  g.strokeStyle = C.blue; g.lineWidth = 1; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(lx(SIZES[sel]) + .5, T); g.lineTo(lx(SIZES[sel]) + .5, T + ph); g.stroke(); g.setLineDash([]);
+  const labels = [];
+  pts.sort((a, b) => (a.v.monad ? 1 : 0) - (b.v.monad ? 1 : 0)).forEach(({ v, p }) => {
+    const col = color(v), ok = p.map((x, i) => (x == null ? null : [lx(SIZES[i]), ly(x)])).filter(Boolean);
+    if (!ok.length) return;
+    g.strokeStyle = col; g.lineWidth = v.monad ? 2.5 : 1.5; g.lineJoin = 'round'; g.beginPath(); ok.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke();
+    const last = ok[ok.length - 1], thin = ok.length < SIZES.length;
+    if (p[sel] != null) { g.fillStyle = col; g.beginPath(); g.arc(lx(SIZES[sel]), ly(p[sel]), v.monad ? 4.5 : 3.5, 0, 7); g.fill(); }
+    if (thin) { g.fillStyle = C.panel; g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.arc(last[0], last[1], 4, 0, 7); g.fill(); g.stroke(); }
+    labels.push({ v, x: last[0] + 9, y: last[1] });
+  });
+  // venue names at the line ends, nudged apart
+  labels.sort((a, b) => a.y - b.y); for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 14) labels[i].y = labels[i - 1].y + 14;
+  labels.forEach((l) => text(l.v.name, l.x, l.y, l.v.monad ? C.yellow : C.t2, 'left', l.v.monad ? 650 : 500));
+  if (!vs.length) text('No venue recorded this hour.', L + pw / 2, T + ph / 2, C.t2, 'center', 500, 13);
 }
+
+function paintHist() {
+  const L = W < 520 ? 70 : 92, R = 18, T = 30, B = 30, vs = ALL.slice().sort((a, b) => (b.monad ? 1 : 0) - (a.monad ? 1 : 0)), n = HOURS.length;
+  const pw = W - L - R, rowH = Math.min(72, (H - T - B) / Math.max(1, vs.length)), cw = Math.min(64, pw / n), gap = cw > 6 ? 2 : 0;
+  text(`Cost of a ${size$(SIZES[sel])} order each hour. Brighter costs more, dark gaps were not recorded.`.slice(0, W < 520 ? 34 : 200), L, 9, C.t3);
+  const vals = vs.flatMap((v) => HOURS.map((t) => bp(v.byHour[t], sel))).filter((x) => x != null), top = Math.max(1, ...vals);
+  hitHour = { L, cw, n };
+  vs.forEach((v, r) => {
+    const y = T + r * rowH; text(v.name, L - 12, y + rowH / 2, v.monad ? C.yellow : C.t2, 'right', v.monad ? 650 : 500, 12);
+    HOURS.forEach((t, c) => { const b = bp(v.byHour[t], sel), x = L + c * cw;
+      if (b == null) { g.fillStyle = C.soft; g.fillRect(x, y + 2, cw - gap, rowH - 4); return; }
+      const al = .14 + .86 * Math.sqrt(b / top); g.fillStyle = v.monad ? C.yellow : C.orange; g.globalAlpha = al; g.fillRect(x, y + 2, cw - gap, rowH - 4); g.globalAlpha = 1;
+      if (cw >= 56) text(money(SIZES[sel] * b / 10000), x + (cw - gap) / 2, y + rowH / 2, al > .5 ? '#060708' : C.text, 'center', 650, 12); });
+  });
+  const x = L + hi * cw; g.strokeStyle = C.text; g.lineWidth = 1.5; g.strokeRect(x - 1, T, cw - gap + 2, vs.length * rowH);
+  const every = Math.max(1, Math.ceil(88 / cw));
+  HOURS.forEach((t, c) => { if (c % every === 0 || n < every && c === 0) text(hm(t) === '00:00' || c === 0 ? `${day(t)} ${hm(t)}` : hm(t), L + c * cw + (cw - gap) / 2, T + vs.length * rowH + 14, C.t3, 'center'); });
+}
+
+function paint() { if (!W || !ALL.length) return; g.clearRect(0, 0, W, H); view === 'curve' ? paintCurve() : paintHist(); }
 
 function draw() {
   const s = SIZES[sel], list = ranked(sel), monad = list.filter((v) => v.monad), rest = list.filter((v) => !v.monad);
-  const main = monad[0] || list[0], other = monad[0] ? rest[0] : list[1];
-  document.querySelectorAll('#sizes button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === sel)));
-
-  $('hero').classList.toggle('plain', !monad[0]);
-  if (!main) {
-    $('heroTitle').textContent = `No venue could fill a ${size$(s)} order`; $('heroBig').textContent = 'None';
-    $('heroFill').style.width = '0%'; $('heroL').textContent = 'Try a smaller size.'; $('heroR').textContent = '';
-  } else {
-    $('heroTitle').textContent = monad[0] ? `Cost to trade ${size$(s)} of MON on Monad` : `Cheapest place to trade ${size$(s)} of MON`;
-    $('heroBig').textContent = money(cost(main, sel));
-    $('heroL').textContent = `${main.name}, ${pct(bpOne(main.last, sel))} of the order`;
-    if (!other) { $('heroFill').style.width = '100%'; $('heroR').textContent = ''; }
-    else {
-      const a = cost(main, sel), b = cost(other, sel);
-      $('heroFill').style.width = Math.max(3, Math.min(100, b / a * 100)) + '%';
-      $('heroR').textContent = monad[0]
-        ? `${other.name}: ${money(b)}` + (b < a ? `, ${times(a, b)} cheaper` : b > a ? `, ${times(b, a)} dearer` : '')
-        : `Next: ${other.name}, ${money(b)}`;
-    }
-  }
-
+  const main = monad[0] || list[0], other = monad[0] ? rest[0] : list.length > 1 ? list[list.length - 1] : null, vs = here();
+  // hero
+  $('heroTitle').textContent = !main ? `No venue can fill ${size$(s)}` : monad[0] ? `Cost to trade ${size$(s)} on Monad` : `Cheapest ${size$(s)} trade of MON`;
+  const figText = main ? whole(cost(main, sel)) : 'None';
+  $('fig').textContent = figText; $('fig').style.fontSize = ({ 2: 128, 3: 128, 4: 104, 5: 86, 6: 72 }[figText.length] || 62) + 'px';
+  if (main && other) { const lo = monad[0] ? other : main, hiV = monad[0] ? main : other, a = cost(lo, sel), b = cost(hiV, sel);
+    $('fill').style.width = Math.max(3, Math.min(100, Math.min(a, b) / Math.max(a, b) * 100)) + '%'; $('endL').textContent = `${money(a)} on ${lo.name}`; $('endR').textContent = `${money(b)} on ${hiV.name}`; }
+  else { $('fill').style.width = main ? '100%' : '0%'; $('endL').textContent = main ? main.name : 'Try a smaller order'; $('endR').textContent = ''; }
+  // ranking
   const max = Math.max(...list.map((v) => cost(v, sel)), 0);
-  $('rankNote').textContent = `${size$(s)} order`;
-  $('rank').innerHTML = list.map((v) => `<li class="${v.monad ? 'm' : ''}"><span class="v">${esc(v.name)}${v.monad ? '<small>Monad</small>' : ''}</span><span><i style="width:${cost(v, sel) / max * 100}%"></i></span><b>${money(cost(v, sel))}</b></li>`).join('')
-    || `<li><span style="grid-column:1/-1;color:var(--text-2)">No venue could fill a ${size$(s)} order this hour.</span></li>`;
-
-  const cell = (v, i) => { const c = cost(v, i); return `<td class="${i === sel ? 'on' : ''}">${c == null ? 'Too thin' : money(c)}</td>`; };
-  $('rows').innerHTML = V.map((v) => `<tr><th scope="row"><i class="sw${v.monad ? ' m' : ''}"></i>${esc(v.name)}${v.note ? '<span class="flag">Partial</span>' : ''}</th><td>${TYPE(v)}</td><td>${v.last.gap == null ? 'None' : pct(v.last.gap)}</td>` +
-    SIZES.map((x, i) => cell(v, i)).join('') + `<td>${v.last.notional ? big$(v.last.notional) : '$0'}</td></tr>`).join('') +
-    STALE.map((v) => `<tr><th scope="row"><i class="sw${v.monad ? ' m' : ''}"></i>${esc(v.name)}</th><td>${TYPE(v)}</td><td colspan="${SIZES.length + 2}" style="text-align:start">No recording this hour</td></tr>`).join('');
-  document.querySelectorAll('thead th[data-s]').forEach((th) => th.classList.toggle('on', +th.dataset.s === sel));
-  const notes = (V.some((v) => v.monad) ? [] : ['No Monad venue has a finished hour yet. Kuru and Crystal appear after their first complete recorded hour.']).concat(['Too thin: not enough resting orders on that venue to fill the size.', 'Spread: the gap between the best buy and best sell price.'])
-    .concat(V.filter((v) => v.note).map((v) => `${v.name}, partial: ${v.note}`));
-  $('notes').innerHTML = notes.map((n) => `<p>${esc(n)}</p>`).join('');
-
-  $('q').textContent = `Where is it cheapest to trade ${size$(s)} of MON?`;
-  $('a').innerHTML = !list[0] ? `No venue had enough orders to fill ${size$(s)} in the last recorded hour.` :
-    `Cheapest overall: <b>${esc(list[0].name)}</b>, about ${money(cost(list[0], sel))} (${pct(bpOne(list[0].last, sel))}).` +
-    (monad[0] ? ` Cheapest on Monad: <b>${esc(monad[0].name)}</b>, about ${money(cost(monad[0], sel))} (${pct(bpOne(monad[0].last, sel))}).` : '') +
-    `<small>Hourly average for ${esc(hourRange(latest))}, from recorded order books</small>`;
-  history(main, other);
+  $('bars').innerHTML = list.map((v) => `<div><span>${esc(v.name)}</span><span><i style="width:${cost(v, sel) / max * 100}%;background:${color(v)}"></i></span><b>${money(cost(v, sel))}</b></div>`).join('')
+    || `<div style="grid-template-columns:1fr"><span>No venue can fill ${size$(s)} this hour.</span></div>`;
+  // venue list
+  $('listTitle').textContent = `${ALL.length} venues`;
+  $('list').innerHTML = ALL.map((v) => { const h = at(v);
+    return `<div class="row"><span><i class="dot" style="background:${color(v)}"></i>${esc(v.name)}${v.note ? '<b class="tag">Partial</b>' : ''}</span>` +
+      (h ? `<span>${h.gap == null ? 'None' : pct(h.gap)}</span><span>${big$(h.notional || 0)}</span>` : `<span style="grid-column:2/4;color:var(--text-3)">Not recorded</span>`) + `</div>`; }).join('');
+  $('fine').innerHTML = ALL.filter((v) => v.note).map((v) => esc(v.note))
+    .concat(ALL.some((v) => v.monad && at(v)) ? [] : ['Kuru and Crystal have no finished hour here yet.']).map((n) => `<p>${n}</p>`).join('');
+  // stats
+  const stat = (label, value, col, small) => `<div class="stat${small ? ' s' : ''}${small === 2 ? ' opt' : ''}"><p>${esc(label)}</p><p style="color:${col || C.text}">${esc(value)}</p></div>`;
+  const cheap = list[0], m = monad[0], ref = rest[0], spreads = vs.map((v) => at(v).gap).filter((x) => x != null).sort((a, b) => a - b);
+  const diff = m && ref ? cost(m, sel) - cost(ref, sel) : null, dear = list[list.length - 1], times = (a, b) => (a / b >= 10 ? Math.round(a / b) : (a / b).toFixed(1)) + '×';
+  $('stats').innerHTML =
+    stat(cheap ? `Cheapest, ${cheap.name}` : 'Cheapest', cheap ? money(cost(cheap, sel)) : 'None') +
+    (diff != null
+      ? stat(`On Monad, ${m.name}`, money(cost(m, sel)), C.yellow) +
+        stat(diff >= 0 ? 'Extra on Monad' : 'Saved on Monad', (diff >= 0 ? '+' : '-') + money(Math.abs(diff)), diff > 0 ? C.orange : C.blue) +
+        stat(diff >= 0 ? 'Monad costs' : 'Exchanges cost', diff >= 0 ? times(cost(m, sel), cost(ref, sel)) : times(cost(ref, sel), cost(m, sel)))
+      : m ? stat(`On Monad, ${m.name}`, money(cost(m, sel)), C.yellow)
+      : list.length > 1 ? stat(`Dearest, ${dear.name}`, money(cost(dear, sel)), C.orange) + stat('Dearest costs', times(cost(dear, sel), cost(cheap, sel))) : '') +
+    stat('Can fill it', `${list.length} of ${vs.length}`) +
+    '<span class="grow"></span>' +
+    stat('Middle spread', spreads.length ? pct(spreads[Math.floor(spreads.length / 2)]) : 'n/a', null, 2) +
+    stat('Traded this hour', big$(vs.reduce((a, v) => a + (at(v).notional || 0), 0)), null, true);
+  // controls and status
+  $('rSize').value = sel; $('oSize').textContent = size$(s);
+  $('rHour').max = HOURS.length - 1; $('rHour').value = hi; $('rHour').disabled = HOURS.length < 2; $('oHour').textContent = hourRange(HOURS[hi]) + ' UTC';
+  $('hint').textContent = view === 'curve' ? 'Click the chart to pick an order size' : HOURS.length < 2 ? 'More hours appear as the recorder runs' : 'Click a column to pick an hour';
+  $('chip').textContent = `Spot, ${hourRange(HOURS[hi])} UTC`;
+  cv.setAttribute('aria-label', view === 'curve'
+    ? `Cost of one order as a share of its size, for each venue, from ${size$(SIZES[0])} to ${size$(SIZES[SIZES.length - 1])}. ` + (cheap ? `At ${size$(s)}, ${cheap.name} is cheapest at ${pct(bp(at(cheap), sel))}.` : '')
+    : `Cost of a ${size$(s)} order on each venue for each of ${HOURS.length} recorded hours.`);
+  $('srTable').innerHTML = `<caption>Cost of one order in dollars, ${esc(hourRange(HOURS[hi]))} UTC</caption><thead><tr><th scope="col">Venue</th>${SIZES.map((x) => `<th scope="col">${size$(x)}</th>`).join('')}</tr></thead><tbody>` +
+    vs.map((v) => `<tr><th scope="row">${esc(v.name)}</th>${SIZES.map((x, i) => `<td>${cost(v, i) == null ? 'Book too thin' : money(cost(v, i))}</td>`).join('')}</tr>`).join('') + '</tbody>';
+  $('status').innerHTML = `<span><i class="dot" style="background:${C.yellow}"></i>Monad order book</span><span><i class="dot" style="background:${C.cex}"></i>Centralized exchange</span>` +
+    `<span><i></i>${vs.length} of ${ALL.length} venues recorded this hour</span>` +
+    '<span class="grow"></span><span>Cost is half the average spread for the size, before fees. Recorded with monte on one laptop.</span>';
+  paint();
 }
 
-function show(text, reload) {
-  $('loading').hidden = true; $('main').hidden = true; $('state').hidden = false;
-  $('stateText').textContent = text; $('reload').hidden = !reload;
-}
+function setView(v) { view = v; $('tab-curve').setAttribute('aria-selected', String(v === 'curve')); $('tab-hist').setAttribute('aria-selected', String(v === 'hist')); draw(); }
+$('tab-curve').addEventListener('click', () => setView('curve'));
+$('tab-hist').addEventListener('click', () => setView('hist'));
+$('rSize').addEventListener('input', (e) => { sel = +e.target.value; draw(); });
+$('rHour').addEventListener('input', (e) => { hi = +e.target.value; draw(); });
+cv.addEventListener('click', (e) => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left;
+  if (view === 'curve') { let best = 0; hitSize.forEach((p, i) => { if (Math.abs(p - x) < Math.abs(hitSize[best] - x)) best = i; }); sel = best; }
+  else if (hitHour) { const c = Math.floor((x - hitHour.L) / hitHour.cw); if (c >= 0 && c < hitHour.n) hi = c; }
+  draw(); });
 $('reload').addEventListener('click', () => location.reload());
-$('sizes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; sel = +b.dataset.i; draw(); });
+const say = (t, reload) => { $('main').hidden = true; $('msg').hidden = false; $('msgText').textContent = t; $('reload').hidden = !reload; };
 
 fetch('/api/stats').then((r) => r.json()).then((d) => {
   if (d.error) throw new Error(d.error);
-  SIZES = d.sizes; latest = d.latestHour;
-  const all = d.markets.map((m) => ({ ...(VENUES[m.instrument.split('.')[0]] || { name: m.instrument }), hours: m.hours, last: m.hours.find((h) => h.t === latest) }));
-  V = all.filter((v) => v.last); STALE = all.filter((v) => !v.last);
-  if (!V.length) { show('No full hour has been recorded yet. The first numbers appear a couple of minutes after the recorder has run through one complete hour.', false); return; }
-  $('sizes').innerHTML = SIZES.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${i === sel}">${size$(x)}</button>`).join('');
-  $('when').textContent = hourRange(latest);
-  const px = V.map((v) => v.last.price).filter((p) => p != null).sort((a, b) => a - b);
-  $('price').textContent = px.length ? '$' + px[Math.floor(px.length / 2)].toFixed(5) : '';
-  $('loading').hidden = true; $('main').hidden = false; draw();
-}).catch(() => show('Unable to load the numbers. Check your connection, then reload.', true));
+  SIZES = d.sizes; sel = Math.max(0, SIZES.indexOf(10000));
+  ALL = d.markets.map((m) => ({ ...(VENUES[m.instrument.split('.')[0]] || { name: m.instrument }), byHour: Object.fromEntries(m.hours.map((h) => [h.t, h])) }))
+    .sort((a, b) => (b.monad ? 1 : 0) - (a.monad ? 1 : 0) || a.name.localeCompare(b.name));
+  HOURS = [...new Set(d.markets.flatMap((m) => m.hours.map((h) => h.t)))].sort(); hi = HOURS.length - 1;
+  if (!HOURS.length) { say('No full hour has been recorded yet. The first numbers appear a couple of minutes after the recorder has run through one complete hour.', false); return; }
+  $('rSize').max = SIZES.length - 1; $('msg').hidden = true; $('main').hidden = false; draw(); fit();
+}).catch(() => say('Unable to load the numbers. Check your connection, then reload.', true));
 </script>
 </body>
 </html>
