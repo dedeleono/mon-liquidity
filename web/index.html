@@ -41,8 +41,6 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .tabs{display:flex;gap:2px}
 .tabs button{display:flex;align-items:center;gap:7px;height:32px;padding:0 13px;border:0;border-radius:7px;font-size:13px;font-weight:550;background:transparent;color:var(--text)}
 .tabs button[aria-selected=true]{font-weight:650;background:var(--text);color:var(--ink)}
-.cta{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:8px;background:var(--monad);color:var(--ink);font-weight:650;font-size:13px;text-decoration:none;white-space:nowrap}
-.cta:hover{color:var(--ink);background:#9785FA}
 /* main grid */
 .main{flex:1;min-height:0;display:grid;gap:8px;padding:8px;grid-template-columns:300px minmax(0,1fr)}
 .rail{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px;min-height:0}
@@ -189,9 +187,8 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 
 /* pages beside the scoreboard: Data and Use with AI. Same shell, same panels. */
 body:not([data-page=board]) .sub .b{display:none}
-body:not([data-page=board]) .sub .cta{margin-left:auto}
-body[data-page=ai] .sub{display:none}
-#aHeroT:focus{outline:0}
+body:not([data-page=board]) .sub{display:none}
+#aHeroT:focus,#dHeroT:focus{outline:0}
 body[data-page=board] .lede{display:none}
 .lede{color:var(--text-2);font-size:13px}
 .sub .title:focus{outline:0}
@@ -329,18 +326,18 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   .alt{padding-left:16px}
   .lede{flex-basis:100%;order:4}
   input[type=range]{width:140px;height:44px}
-  .tabs button,.cta,.chip,.step,.latest,.seg span{height:40px}
+  .tabs button,.chip,.step,.latest,.seg span{height:40px}
   .step{width:40px}
   .seg span{padding:0 9px}
   .ctl .f{flex-wrap:wrap}
   .sub{padding:8px 8px 8px 12px}
   .sub .chip:not(.help){display:none}
-  .sub .cta{order:1}.sub .help{order:3}.view .tabs{padding:10px 10px 4px;overflow-x:auto}
+  .view .tabs{padding:10px 10px 4px;overflow-x:auto}
 }
 @media (prefers-reduced-motion:no-preference){
   .pg .dots i{transition:width .15s ease-out,background-color .15s ease-out}
-  .tabs button,.nav a,.cta,.btn,.copy{transition:background-color .15s ease-out,color .15s ease-out}
-  .tabs button:active,.cta:active,.btn:active,.copy:active{scale:.96}
+  .tabs button,.nav a,.btn,.copy{transition:background-color .15s ease-out,color .15s ease-out}
+  .tabs button:active,.btn:active,.copy:active{scale:.96}
   .raw summary svg{transition:rotate .15s ease-out}
 }
 </style>
@@ -374,7 +371,6 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
     <span class="grow"></span>
     <button type="button" class="chip help" id="tour"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.6v8.8a.5.5 0 0 0 .77.42l6.6-4.4a.5.5 0 0 0 0-.84l-6.6-4.4A.5.5 0 0 0 3 1.6Z"/></svg>Take the tour</button>
     <button type="button" class="chip help b" id="howBtn" popovertarget="how">How it works</button>
-    <a class="cta" href="https://github.com/dedeleono/mon-liquidity/issues/new">Give feedback</a>
   </div>
 
   <div class="msg" id="msg" role="status"><p id="msgText">Loading the latest numbers.</p><button type="button" id="reload" hidden>Reload the page</button></div>
@@ -426,7 +422,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   <main class="page" id="pData" hidden>
     <div class="rail">
       <section class="hero" aria-labelledby="dHeroT">
-        <h2 id="dHeroT">Share of hours recorded</h2>
+        <h2 id="dHeroT" tabindex="-1">Share of hours recorded</h2>
         <p class="fig" id="dFig"></p>
         <div class="track" aria-hidden="true"><div class="fill" id="dFill"></div></div>
         <div class="ends"><span id="dEndL"></span><span id="dEndR"></span></div>
@@ -908,7 +904,7 @@ function show(focus) {
     if (page === 'data' && ready) drawData();
     if (page === 'ai') openCon();
   }
-  if (focus) { $(page === 'ai' ? 'aHeroT' : 'subTitle').focus(); document.querySelectorAll('.page').forEach((el) => { el.scrollTop = 0; }); scrollTo(0, 0); }
+  if (focus) { $({ ai: 'aHeroT', data: 'dHeroT' }[page] || 'subTitle').focus(); document.querySelectorAll('.page').forEach((el) => { el.scrollTop = 0; }); scrollTo(0, 0); }
 }
 document.querySelector('.nav').addEventListener('click', (e) => {
   const a = e.target.closest('a[data-page]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;

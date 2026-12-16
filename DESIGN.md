@@ -11,7 +11,7 @@ A dark, dense desk tool that fills the screen like an app, not a web page that s
 Desktop (1000px and wider), full window height, no page scroll:
 
 1. Top bar, 52px: mark and name, the three pages as pills (Scoreboard, Data, Use with AI), a "Built on monte" link and a "Proof of concept" tag. The pages are views of one file at `/`, `/data` and `/ai`. On phones the pages sit in a row under the name.
-2. Second bar, 52px, a rounded panel: "MON" with its price, a Spot or Futures switch (shown once futures hours exist), the hour shown, then on the right "Take the tour", "How it works" and the purple feedback button.
+2. Second bar, 52px, a rounded panel: "MON" with its price, a Spot or Futures switch (shown once futures hours exist), the hour shown, then on the right "Take the tour" and "How it works". Only the scoreboard has this bar.
 3. Main grid, 8px gaps: a 300px left rail and one big panel.
    - Rail: purple headline card, "Cheapest first" bars, venue list (scrolls inside itself, notes included).
    - Big panel: a row of large figures, the three view tabs (Cost by size, Depth, Hour by hour) sitting directly on the chart they switch, the chart filling the rest, a 54px control strip with the order sizes and the hour.
@@ -28,7 +28,7 @@ Below 1000px it becomes a normal scrolling page in this order: headline card, fi
 | `--raised` | `#1F1D2E` | Pills, tags, active link |
 | `--line`, `--line-soft` | `#2B293D`, `#1B1A29` | Dividers |
 | `--text`, `--text-2`, `--text-3` | `#FBFAF9`, `#BBB8C9`, `#8F8CA3` | Text, secondary, muted |
-| `--monad` | `#836EF9` | Monad's purple: the headline card, the main button, and Monad venues in every chart and list. Dark ink on it for text |
+| `--monad` | `#836EF9` | Monad's purple: the headline card and Monad venues in every chart and list. Dark ink on it for text |
 | (chart text) | `#A99BFF` | Purple text on dark panels: Monad venue names and the Monad figure |
 | `--cex` | `#8A8799` | Centralized exchanges in charts and lists |
 | `--amber` | `#FFAE45` | A cost or a caveat: the extra paid, the dearest venue, the "Partial" tag |
@@ -62,7 +62,7 @@ System sans, 13px base. Sizes: 12, 12.5, 13, 14, 15, 19, 20, 34 px, plus the hea
 
 ## The other two pages
 
-Both keep the shell: the top bar, a second bar with the page name and one sentence (Data only: the AI page has no second bar, its purple card is the heading), the 300px rail led by one purple card, panels on the right, the status bar.
+Both keep the shell without the second bar: the top bar, then straight to the content, the purple card acting as the heading, the 300px rail led by one purple card, panels on the right, the status bar.
 
 - Data (`/data`). Purple card: the share of hours recorded, with the count behind it. Rail: download (CSV button, JSON link, the two addresses with copy buttons) and a note on the raw recordings. Right: "What is recorded", one row per venue with one cell per hour across the full width (purple on Monad, grey elsewhere, fainter when the hour is partial, dark when missing), the hours count and the taker fee; then every CSV column with its meaning and unit.
 - Use with AI (`/ai`). One path down a left column up to 480px wide, the proof on the right. Left, top: the purple card is the page's one loud thing, a 30px statement ("Paste this into your agent"), one line saying what the prompt does, then the setup prompt in a dark field with the page's only white button (Copy prompt). The prompt points the agent at `/skill.md`, an Agent Skill file that tells it how to add the server, check it and use the numbers. Left, below: "Or add it by hand", a quiet grey picker with the makers' own logos (Claude Code, Codex, Grok) plus Other, one command to copy and one closing step. Logos are single-colour, drawn in the text colour, 14px, never in brand colours. Right: "What you can ask", five questions a trader would ask, one at a time (some take two requests). The question sits in a raised card with its number and a copy button; under it the connector's live answer; at the foot of the panel the same carousel controls as the dialog (dots, Back, Next question), which wrap around. The answer is in plain words: one 24px sentence, a line saying the hour and any caveat, then the numbers as bars (purple on Monad, grey elsewhere). The request and the raw answer sit behind a "See the request and the raw answer" disclosure. No cyan fills on this page: nothing here is a chosen order size.
